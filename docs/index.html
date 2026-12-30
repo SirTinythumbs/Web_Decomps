@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-MiS/EzdDxxCjYXeOUMWsBIKBAPSaANeGsnoCJdUVC4Q='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-E8vi22X7kfjChtMgZj7H7Y33IPieXdxdkOQHXN4b9Fw='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -288,49 +288,28 @@ html.tinycade[data-theme=dark]{--bar:#39354d;--face:#333044;--ink:#faf9ff;--ligh
   #tinyButtons :is(.actions,#navButtons,.selectKeys){gap:3px}
 }
 </style><style>
-/* In-game name entry stays within the scaled picture, including in TinyCade. */
-#menuFrame:has(#scoreEntry:not([hidden])){container:entry / size;cursor:default}
-#menuFrame:has(#scoreEntry:not([hidden])) #frontScreen{cursor:default}
+
+/* The canvas paints every visible pixel. Keep native focus, editing, touch
+   and screen reader controls aligned with the 256 x 224 picture. */
 body:has(#scoreEntry:not([hidden])) :is(#navButtons,#menuNote){display:none!important}
 #menuFrame #scoreEntry{
- position:absolute;z-index:1;inset:auto 0 9%;margin:auto;
- width:min(95%,110cqh);max-height:50%;overflow:auto;
- padding:clamp(6px,2.4cqh,16px) clamp(7px,3cqh,22px);
- background:#111044;color:#fff;border:2px solid #fff;border-radius:0;
- box-shadow:0 0 0 2px #18104b,0 4px 0 2px #29206a,inset 0 0 0 3px #6453bf;
- font:700 clamp(12px,3.35cqh,20px)/1.3 Consolas,monospace;
- text-align:center;color-scheme:dark;cursor:default;touch-action:auto
+ position:absolute;z-index:1;top:0;left:50%;transform:translateX(-50%);
+ height:100%;aspect-ratio:256/224;width:auto;padding:0;margin:0;border:0;
+ opacity:0;overflow:hidden;pointer-events:none;container-type:size
 }
-#scoreEntry .lbTitle{flex-wrap:nowrap;gap:4px}
-#scoreEntry .lbTitle label,#scoreEntry #entryTotal{font:inherit;letter-spacing:0;text-transform:uppercase}
-#scoreEntry .lbTitle label{color:#8dff70}
-#scoreEntry #entryTotal{color:#ffe86d}
-#scoreEntry .lbInputs{display:flex;gap:clamp(4px,1.2cqh,10px);margin:1.8cqh 0 1.2cqh}
-#scoreEntry #playerAlias,#scoreEntry #postScore,#scoreEntry #accept{
- min-width:0!important;min-height:0;height:clamp(32px,9cqh,52px);border-radius:0;
- font:inherit;padding:0 clamp(5px,1.7cqh,12px);box-shadow:none;margin:0
+#scoreEntry :is(.lbTitle,#scoreHint){position:absolute;inset:0}
+#scoreEntry .lbInputs{display:contents}
+#scoreEntry :is(#playerAlias,#postScore,#accept,#entryPassword){
+ position:absolute;min-width:0!important;min-height:0;max-height:none;
+ padding:0;margin:0;border:none;box-shadow:none;pointer-events:auto;
+ height:14.285714%;touch-action:manipulation;cursor:pointer
 }
-#scoreEntry #playerAlias{flex:1;width:0;color:#fff;background:#090928;border:2px solid #8782dc;font-size:max(16px,1em)}
-#scoreEntry #playerAlias:focus{outline:2px solid #ffeb68;outline-offset:0}
-#scoreEntry #playerAlias[aria-invalid=true]{outline-color:#ff887f}
-#scoreEntry #postScore,#scoreEntry #accept{white-space:nowrap;text-transform:uppercase;flex:none;border:2px solid #efffcb;color:#141635;background:#9bff6d;box-shadow:inset 0 -3px #53b93f}
-#scoreEntry #accept{color:#fff;background:#4b43a0;border-color:#abaaff;box-shadow:inset 0 -3px #2d236b}
-#scoreEntry #accept kbd{display:none}
-#scoreEntry button:focus-visible{outline:2px solid #ffe86d;outline-offset:1px}
-#scoreEntry #scoreHint{color:#e6e5ff;font:400 clamp(11px,2.8cqh,16px)/1.3 system-ui,sans-serif;min-height:1.3em;margin:0}
-#scoreEntry #passPanel{border-top:1px solid #6560b5;padding:1.2cqh 0 0;margin-top:1.4cqh;font:inherit;text-transform:uppercase;color:#fff}
-#scoreEntry #savedCode{font:inherit;letter-spacing:.16em;color:#ffe86d;background:none;padding:0}
-#scoreEntry #playerAlias::placeholder{color:#acabd3}
-#scoreEntry #postScore:disabled{opacity:.75}
-@container entry (max-height:365px){#menuFrame #scoreEntry{bottom:5%}}
-@container entry (max-height:300px){
- #menuFrame #scoreEntry{bottom:3%;max-height:55%;width:min(96%,385px);padding:6px 8px;font-size:12px}
- #scoreEntry .lbInputs{margin:4px 0}
- #scoreEntry #passPanel{padding-top:2px;margin-top:3px}
-}
-@container entry (max-height:204px){
- #menuFrame #scoreEntry{max-height:72%;bottom:2%}
-}
+#scoreEntry #playerAlias{left:25%;width:50%;top:49%;font:16px monospace;cursor:text}
+#scoreEntry #postScore{left:17.1875%;width:32%;top:64%}
+#scoreEntry #accept{left:55%;width:29%;top:64%}
+#scoreEntry #entryPassword{left:28%;width:44%;top:76%;height:16%;cursor:text}
+#scoreEntry #passPanel{margin:0;padding:0}
+#scoreEntry #savedCode{display:block;position:absolute;top:40%;left:10%;width:80%;height:51%;padding:0;letter-spacing:0;font:12px monospace}
 </style>
 </head>
 <body><main>
@@ -9981,7 +9960,7 @@ const Screens=(()=>{
       for(let i=0;i<str.length;i++)put('digit-'+str[i],128-8*str.length+16*i,104);
     }
   }
-  return {initial,compose,hud,digits,bonus,banner,optionY,subtitle};
+  return {initial,compose,cycle,hud,digits,bonus,banner,optionY,subtitle};
 })();
 if(typeof module!=='undefined')module.exports=Screens;
 
@@ -10957,19 +10936,100 @@ const choices={
 };
 const optionValues=[['Easy','Normal','Difficult'],['Weak','Normal','Strong'],['One game','Three games','Five games','Seven games']];
 const frontKey={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'back',Backspace:'back',Enter:'ok',NumpadEnter:'ok',Space:'ok'};
+// Draw the name editor at native resolution with the original menu tiles.
+// The password alphabet omits vowels. Sample these from existing option labels.
+function drawNameEntry(){
+  const sheet=sheets['screen-parts'],parts=screens.parts;
+  const field=$('playerAlias'),save=$('postScore'),skip=$('accept');
+  const saved=save.disabled&&!skip.disabled,active=document.activeElement;
+  const time=reduced.matches?0:menuState.tick;
+  const stamp=(key,x,y)=>{
+    const r=parts[key];face.drawImage(sheet,...r,x,y,r[2],r[3]);
+  };
+  const center=(s,x=128)=>x-4*s.length;
+  const letters={A:['guide-option-0',0],I:['guide-option-0',1],U:['guide-option-0',5],
+    E:['guide-option-0',8],O:['guide-option-2',7],Y:['guide-option-2',4]};
+  function label(s,x,y){
+    for(const ch of s){
+      const i=Campaign.alphabet.indexOf(ch);
+      if(i>=0)stamp('key-'+i,x,y);
+      else if(letters[ch]){
+        const [key,n]=letters[ch],[u,v]=parts[key];
+        face.drawImage(sheet,u+n*8,v,8,16,x,y,8,16);
+      }
+      x+=8;
+    }
+  }
+  function small(s,x,y){
+    const [u,v]=parts['title-font'];
+    for(const ch of s){
+      const n=ch.codePointAt(0)-32;
+      if(n>=0&&n<95)face.drawImage(sheet,u+(n%16)*8,v+(n>>4)*8,8,8,x,y,8,8);
+      else{
+        // Keep supported international names legible outside the cartridge alphabet.
+        face.save();face.font='bold 11px sans-serif';face.fillStyle='white';
+        face.fillText(ch,x,y+8,8);face.restore();
+      }
+      x+=8;
+    }
+  }
+  function value(n,x){
+    const s=Screens.digits(n);
+    [...s].forEach((digit,i)=>stamp('num-lit-'+digit,center(s,x)+8*i,39));
+  }
+  stamp('menu-pattern',0,0);
+  stamp('lost-0',96,6);
+  stamp('gameover',56,75);
+  stamp('row-792e6',28,18);value(run.round,48);
+  stamp('row-792ec',188,18);value(run.score,208);
+  label('ENTER NAME',88,96);
+  // The same thin dividers appear above the results on the 1P record screen.
+  face.fillStyle='white';
+  face.fillRect(36,103,44,1);face.fillRect(176,103,44,1);
+  const onSkip=saved||active===skip||(active!==save&&!save.disabled&&skip.matches(':hover'));
+  const onSave=!onSkip&&(active===save||save.matches(':hover'));
+  const typing=!field.disabled&&!onSkip&&!onSave;
+  if(typing)stamp('frame-7',56,110);
+  const cursor=Screens.cycle(screens.cursor,time).key;
+  if(!skip.disabled)stamp(cursor,(typing?16:onSkip?(saved?100:112):24),typing?92:121);
+  const start=field.selectionStart,end=field.selectionEnd;
+  if(active===field&&end>start){
+    face.fillStyle='#17146f';face.fillRect(64+8*start,119,(end-start)*8,13);
+  }
+  for(let i=0;i<16;i++){
+    face.fillStyle=typing&&start===i&&time%48<28?'#ffff29':'#aaa9f5';
+    face.fillRect(65+i*8,131,6,1);
+  }
+  small(field.value,64,121);
+  if(typing&&start===end&&time%48<28){
+    face.fillStyle='#ffff29';face.fillRect(63+start*8,120,1,10);
+  }
+  const hint=$('scoreHint').textContent;
+  const help=skip.disabled?'SAVING...':saved?'SAVED  '+(hint.match(/Rank #\d+/)?.[0]||''):
+    field.hasAttribute('aria-invalid')?(field.value.trim()?'Use letters or numbers':'Enter a name or choose SKIP'):
+    hint.includes('Retry')||hint.includes('Could not save')?'Save failed. Try again':
+    location.protocol==='file:'?'This browser only':'Name, score & round public';
+  small(help,center(help),211);
+  if(onSave)stamp('frame-9',60,140);
+  if(onSkip)stamp(saved?'frame-3':'frame-9',saved?136:148,140);
+  const left=saved?'SAVED':'SAVE',right=saved?'RESULTS':'SKIP';
+  label(left,center(left,88),148);label(right,center(right,176),148);
+  // Remove empty middle rows of the original password box; keep the glyphs
+  // and corners at their original pixel sizes.
+  const [u,v]=parts['row-792d4'];
+  face.drawImage(sheet,u,v,112,15,72,171,112,15);
+  face.drawImage(sheet,u,v+36,112,20,72,186,112,20);
+  menuState.symbols.forEach((n,i)=>stamp('key-'+n,104+8*i,186));
+}
+
 function renderMenu(){
   menuBackground();
   face.imageSmoothingEnabled=false;
+  if(menuState.page==='gameover'&&!$('scoreEntry').hidden)return drawNameEntry();
   if(menuState.page==='ending'){
     face.fillStyle='#080819';face.fillRect(0,0,256,224);
   }
   Screens.compose(screens,menuState,(key,x,y)=>{
-    // Make room for the name panel. It includes the original continue code.
-    if(menuState.page==='gameover'&&!$('scoreEntry').hidden){
-      if(key==='lost-0')y=7;
-      else if(key==='gameover')y=80;
-      else if(key!=='menu-pattern')return;
-    }
     const rect=screens.parts[key];
     face.drawImage(sheets['screen-parts'],...rect,x,y,rect[2],rect[3]);
   });
@@ -10982,6 +11042,10 @@ function animateMenu(){
   if($('scoreDialog').open)return;
   const m=menuState;
   ++m.tick;
+  if(m.page==='gameover'&&!$('scoreEntry').hidden){
+    if(m.tick%2===0)renderMenu();
+    return;
+  }
   if(m.page==='ending'){
     const end=screens.staff.at(-1).y+248;
     const treasure=run.credits>=4?480:0,duration=AudioPlayer.frames(37);
@@ -11928,6 +11992,25 @@ const ShotLabLeaderboard=(()=>{
   pass.before(passHome);
   // A TinyCade frame permits scripts but blocks native HTML form submission.
   // Use the same score action for the on-screen button and the keyboard.
+  // Keyboard editing stays native. Down selects SAVE, left/right switch
+  // actions and Up goes back to the name, like the cartridge menus.
+  form.addEventListener('keydown',e=>{
+    if(e.isComposing||e.ctrlKey||e.metaKey||e.altKey||current?.busy)return;
+    const key=e.key,editing=e.target===field;
+    let target;
+    if(editing&&key==='ArrowDown')target=send;
+    if(!editing&&key==='ArrowUp')target=field;
+    if(!editing&&(key==='ArrowLeft'||key==='ArrowRight'))target=e.target===send?accept:send;
+    if(target&&!target.disabled){
+      e.preventDefault();target.focus({preventScroll:true});AudioPlayer.fx(11);
+    }
+  });
+  field.addEventListener('click',e=>{
+    if(!e.detail||field.selectionStart!==field.selectionEnd)return;
+    const r=field.getBoundingClientRect();
+    const index=Math.max(0,Math.min(field.value.length,Math.round(16*(e.clientX-r.left)/r.width)));
+    field.setSelectionRange(index,index);
+  });
   send.addEventListener('click',saveScore);
   form.addEventListener('keydown',e=>{
     if(e.isComposing){e.stopPropagation();return;}
@@ -11951,12 +12034,12 @@ const ShotLabLeaderboard=(()=>{
     form.querySelector('.lbInputs').append(accept);
     el('entryPassword').append(pass);
     hint.textContent=help;form.hidden=false;
-    renderMenu();
     field.value='';field.disabled=false;field.removeAttribute('aria-invalid');
     send.disabled=false;send.textContent='Save score';
     accept.textContent='Skip';
     field.focus({preventScroll:true});
     form.scrollTop=0;
+    renderMenu();
   }
   async function saveScore(){
     const item=current;
@@ -11987,7 +12070,7 @@ const ShotLabLeaderboard=(()=>{
       if(item!==current)return;
       hint.textContent='Score saved. '+scope+' · Rank #'+item.rank;
       send.textContent='Saved';accept.textContent='Results';
-      render(result);open();
+      renderMenu();render(result);open();
     }catch(err){
       if(item!==current)return;
       field.disabled=send.disabled=false;
