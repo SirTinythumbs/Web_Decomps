@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-TNyXlNu7HFwFGJz9Hk2rXMEH9vH4iw3u11LUaqOwvv4='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-qhYtR7bt46F20LvhgoxBAv9XH07jyv49AAgTkeK/GAs='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -220,6 +220,73 @@ header{display:flex;justify-content:center;gap:5px;padding:0 0 4px;margin:0}
 #gameLayout .balls{flex-wrap:wrap}
 #gameLayout .stage,#gameLayout .controls{min-width:0}
 #gameLayout .stage{background:transparent}
+
+/* SuperTinyBoy embed. Only the active screen occupies the viewport. */
+html.tinycade{--bar:#dedde2;--face:#d3d2d7;--ink:#161523;--light:#fff;--shade:#838292;--edge:#292833;--cap:#17147d;color-scheme:light}
+html.tinycade[data-theme=dark]{--bar:#39354d;--face:#333044;--ink:#faf9ff;--light:#88809f;--shade:#211f30;--edge:#090817;--cap:#191468;color-scheme:dark}
+.tinycade body{background:#000;overflow:hidden}
+.tinycade body main{display:flex;flex-direction:column;width:100%;height:100dvh;max-width:none;margin:0;padding:0}
+.tinycade header,.tinycade #front>.row,.tinycade #gameLayout .controls{display:none}
+#tinyViewport{position:relative;flex:1;min-height:0;container-type:size;background:#000}
+#tinyViewport :is(#front,#vsView,#gameLayout,.stage){display:contents}
+#tinyViewport :is(#menuFrame,#boardFrame,#vsPlay){
+  position:absolute;inset:0;margin:auto;border:0;border-radius:0;box-shadow:none;
+  width:min(100cqw,calc(100cqh * var(--screen-ratio)));height:auto;max-width:none;max-height:none;
+  aspect-ratio:var(--screen-ratio)
+}
+#tinyViewport #boardFrame.close{width:min(100cqw,calc(100cqh * var(--screen-ratio) * 144 / 256));aspect-ratio:calc(var(--screen-ratio) * 144 / 256)}
+#tinyDock{flex:none;background:var(--bar);color:var(--ink);font:13px/1.2 Tahoma,system-ui,sans-serif;max-height:60vh;overflow:auto}
+#tinyButtons,#tinyButtons :is(#tinyAim,.actions,#navButtons,.selectKeys,#vsPads,.vkeys,#scoreBar){
+  display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:nowrap;margin:0;padding:0;border:0;background:none
+}
+#tinyButtons{padding:5px 4px 4px;box-shadow:inset 0 1px var(--edge),inset 0 2px var(--light);flex-wrap:wrap}
+#tinyButtons #swap,#tinyButtons button,#tinyExtra button{
+  min-width:30px!important;min-height:30px;height:30px;padding:0 10px;flex:none;
+  background:var(--face);color:var(--ink);border:0;border-radius:0;white-space:nowrap;
+  font:600 13px/1 Tahoma,system-ui,sans-serif;
+  box-shadow:inset 1px 1px var(--light),inset -1px -1px var(--edge),inset -2px -2px var(--shade)
+}
+#tinyButtons button.primary,#tinyButtons button[data-key="128"],#tinyExtra button.primary{background:var(--cap);color:white}
+#tinyButtons button:hover,#tinyExtra button:hover{filter:brightness(1.13)}
+#tinyButtons button:active,#tinyButtons button.held,#tinyExtra button:active{box-shadow:inset 2px 2px var(--edge),inset -1px -1px var(--light)}
+#tinyButtons #soundToggle{padding:0 6px;margin-right:auto}
+#tinyButtons #soundToggle span,#tinyButtons kbd,#tinyButtons .roundrow,#tinyButtons #points,#tinyButtons #time{display:none}
+#tinyButtons #menuNote{flex:1;min-width:0;min-height:0;margin:0;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tinyButtons #tinyAim,#tinyButtons #vsPads{flex:1;min-width:0}
+#tinyButtons #scoreBar{padding:0 6px;min-width:94px;height:28px;background:#111126;color:#fff;box-shadow:inset 1px 1px var(--edge),1px 1px var(--light)}
+#tinyButtons #score{font:700 15px var(--mono)}
+#tinyButtons .switch{color:inherit}
+#tinyButtons #vsCpuLine{height:30px;border-radius:0}
+.tinycade:has(#vsView:not([hidden])):has(#vsOverlay:not([hidden])) #tinyButtons :is(#swap,#vsPads){display:none}
+#tinyButtons #slider{margin:0;flex:1;min-width:45px;accent-color:var(--cap)}
+#tinyButtons :is(#left,#right){font-size:18px;padding:0}
+#tinyButtons .vpad{width:auto;flex:1}
+#tinyButtons .vkeys button{padding-inline:6px;flex:1}
+#tinyStats{margin:auto;width:min(410px,94vw);padding:15px;max-height:90vh;background:#111927;color:#fff;border:1px solid #8293bc}
+#tinyStats .progress{margin:14px auto}
+#tinyStats .balls{display:flex;justify-content:space-between}
+#tinyExtra>*{margin:0 auto}
+#tinyExtra :is(#end,#vsOverlay){position:static;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:4px;background:#111927;color:white;border-radius:0}
+#tinyExtra #vsOverlay>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:0;border:0;background:none;width:100%}
+#tinyExtra :is(#end,#vsOverlay) :is(p,h2){font-size:13px;margin:0}
+#tinyExtra :is(#passPanel,#vsSetup){padding:6px;background:#111927;color:white}
+#tinyExtra #scoreEntry{width:100%;max-width:none;padding:6px 12px;border-radius:0}
+.tinycade:has(#front:not([hidden])) #tinyButtons [popovertarget],
+.tinycade:has(#front[hidden]) :is(#menuNote,#navButtons,#scoreEntry,#passPanel,#vsSetup),
+.tinycade:has(#gameLayout[hidden]) :is(#tinyAim,#end,#tinyStats .row,#tinyStats .progress,#tinyStats .balls),
+.tinycade:has(#vsView[hidden]) :is(#vsPads,#vsOverlay,#vsTop,#vsHUD,#vsHelp){display:none!important}
+@media(max-width:645px){
+  #tinyButtons #tinyAim,#tinyButtons #vsPads{order:2;flex-basis:100%}
+  #tinyButtons button,#tinyButtons #navButtons button{padding-inline:6px}
+  #tinyButtons #menuNote{display:none}
+  #tinyButtons #scoreBar{min-width:62px}
+  #tinyButtons #scoreBar .small{display:none}
+}
+@media(max-width:430px){
+  #tinyButtons #slider{display:none}
+  #tinyButtons #tinyAim{justify-content:space-between}
+  #tinyButtons :is(.actions,#navButtons,.selectKeys){gap:3px}
+}
 </style></head>
 <body><main>
 <header>
@@ -10293,6 +10360,42 @@ const ratioModes=['Dynamic','4:3','16:9'];
 const ratioKey='shotlab.ratio.v1';
 // TinyCade sizes each new player to 4:3 and lets the game follow later resizes.
 const tinyCadeFrame=window.parent!==window && new URLSearchParams(location.search).has('tinycade');
+// TinyCade supplies the window chrome and leaderboard. Keep the original
+// input elements (including keyboard and touch handlers) in a single dock.
+function mountTinyCade(){
+  const root=document.documentElement
+  root.classList.add('tinycade')
+  const params=new URLSearchParams(location.search)
+  root.dataset.theme=params.get('theme')==='dark'?'dark':'light'
+  window.addEventListener('message',event=>{
+    if(event.source===parent && event.origin===params.get('tinycade') && event.data?.type==='tinycade:theme')
+      root.dataset.theme=event.data.dark?'dark':'light'
+  })
+  const main=document.querySelector('main')
+  const group=(id,...children)=>{
+    const div=document.createElement('div')
+    div.id=id
+    main.append(div)
+    div.append(...children)
+    return div
+  }
+  const viewport=group('tinyViewport',$('front'),$('gameLayout'),$('vsView'))
+  const stats=group('tinyStats', $('mode').parentElement,document.querySelector('.progress'),
+    document.querySelector('.balls'),$('vsTop'),$('vsHUD'),$('vsHelp'))
+  stats.setAttribute('popover','auto')
+  const info=document.createElement('button')
+  info.type='button'
+  info.textContent='Stats'
+  info.setAttribute('popovertarget',stats.id)
+  const aim=group('tinyAim',$('scoreBar'),$('guide').parentElement,$('slider'),document.querySelector('.actions'))
+  const bottom=group('tinyButtons',$('soundToggle'),$('menuNote'),aim,$('vsPads'),info,$('swap'),$('navButtons'))
+  const extra=group('tinyExtra',$('scoreEntry'),$('vsSetup'),$('passPanel'),$('end'),$('vsOverlay'))
+  const dock=group('tinyDock',extra,bottom)
+  main.append(viewport,dock,stats)
+  new ResizeObserver(applyRatio).observe(viewport)
+  return viewport
+}
+const tinyViewport=tinyCadeFrame?mountTinyCade():null;
 menuState.ratioMode=0;
 if(!tinyCadeFrame)try{
   const saved=ratioModes.indexOf(localStorage.getItem(ratioKey));
@@ -10300,7 +10403,7 @@ if(!tinyCadeFrame)try{
 }catch{}
 // Resize the display only. The simulation and pointer coordinates stay in game pixels.
 function applyRatio(){
-  const dynamic=Math.min(16/9,Math.max(256/224,window.innerWidth/Math.max(1,window.innerHeight)));
+  const dynamic=Math.min(16/9,Math.max(256/224,(tinyViewport?.clientWidth||window.innerWidth)/Math.max(1,tinyViewport?.clientHeight||window.innerHeight)));
   const ratio=[dynamic,4/3,16/9][menuState.ratioMode];
   document.documentElement.style.setProperty('--screen-ratio',String(ratio));
 }
