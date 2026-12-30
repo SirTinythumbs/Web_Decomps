@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-qhYtR7bt46F20LvhgoxBAv9XH07jyv49AAgTkeK/GAs='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-MiS/EzdDxxCjYXeOUMWsBIKBAPSaANeGsnoCJdUVC4Q='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -195,7 +195,7 @@ header{display:flex;justify-content:center;gap:5px;padding:0 0 4px;margin:0}
 #front,#vsView,.stage,.controls{padding:4px;max-width:none;border:none;background:transparent;box-shadow:none}
 #front .row{margin-bottom:4px}
 #menuFrame{width:min(100%,calc(max(184px,100vh - 174px) * var(--screen-ratio)))}
-#front:has(#scoreEntry:not([hidden])) #menuFrame{width:min(100%,calc(max(128px,100vh - 335px) * var(--screen-ratio)))}
+#front:has(#scoreEntry:not([hidden])) #menuFrame{width:min(100%,calc(max(184px,100vh - 96px) * var(--screen-ratio)))}
 #navButtons,#menuNote{margin:6px 0 0}#menuNote{font-size:12px}
 #gameLayout:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 278px;min-height:calc(100vh - 46px);align-items:center;gap:8px}
 #gameLayout .controls{display:flex;flex-direction:column;gap:9px}
@@ -270,7 +270,7 @@ html.tinycade[data-theme=dark]{--bar:#39354d;--face:#333044;--ink:#faf9ff;--ligh
 #tinyExtra #vsOverlay>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:0;border:0;background:none;width:100%}
 #tinyExtra :is(#end,#vsOverlay) :is(p,h2){font-size:13px;margin:0}
 #tinyExtra :is(#passPanel,#vsSetup){padding:6px;background:#111927;color:white}
-#tinyExtra #scoreEntry{width:100%;max-width:none;padding:6px 12px;border-radius:0}
+
 .tinycade:has(#front:not([hidden])) #tinyButtons [popovertarget],
 .tinycade:has(#front[hidden]) :is(#menuNote,#navButtons,#scoreEntry,#passPanel,#vsSetup),
 .tinycade:has(#gameLayout[hidden]) :is(#tinyAim,#end,#tinyStats .row,#tinyStats .progress,#tinyStats .balls),
@@ -287,7 +287,52 @@ html.tinycade[data-theme=dark]{--bar:#39354d;--face:#333044;--ink:#faf9ff;--ligh
   #tinyButtons #tinyAim{justify-content:space-between}
   #tinyButtons :is(.actions,#navButtons,.selectKeys){gap:3px}
 }
-</style></head>
+</style><style>
+/* In-game name entry stays within the scaled picture, including in TinyCade. */
+#menuFrame:has(#scoreEntry:not([hidden])){container:entry / size;cursor:default}
+#menuFrame:has(#scoreEntry:not([hidden])) #frontScreen{cursor:default}
+body:has(#scoreEntry:not([hidden])) :is(#navButtons,#menuNote){display:none!important}
+#menuFrame #scoreEntry{
+ position:absolute;z-index:1;inset:auto 0 9%;margin:auto;
+ width:min(95%,110cqh);max-height:50%;overflow:auto;
+ padding:clamp(6px,2.4cqh,16px) clamp(7px,3cqh,22px);
+ background:#111044;color:#fff;border:2px solid #fff;border-radius:0;
+ box-shadow:0 0 0 2px #18104b,0 4px 0 2px #29206a,inset 0 0 0 3px #6453bf;
+ font:700 clamp(12px,3.35cqh,20px)/1.3 Consolas,monospace;
+ text-align:center;color-scheme:dark;cursor:default;touch-action:auto
+}
+#scoreEntry .lbTitle{flex-wrap:nowrap;gap:4px}
+#scoreEntry .lbTitle label,#scoreEntry #entryTotal{font:inherit;letter-spacing:0;text-transform:uppercase}
+#scoreEntry .lbTitle label{color:#8dff70}
+#scoreEntry #entryTotal{color:#ffe86d}
+#scoreEntry .lbInputs{display:flex;gap:clamp(4px,1.2cqh,10px);margin:1.8cqh 0 1.2cqh}
+#scoreEntry #playerAlias,#scoreEntry #postScore,#scoreEntry #accept{
+ min-width:0!important;min-height:0;height:clamp(32px,9cqh,52px);border-radius:0;
+ font:inherit;padding:0 clamp(5px,1.7cqh,12px);box-shadow:none;margin:0
+}
+#scoreEntry #playerAlias{flex:1;width:0;color:#fff;background:#090928;border:2px solid #8782dc;font-size:max(16px,1em)}
+#scoreEntry #playerAlias:focus{outline:2px solid #ffeb68;outline-offset:0}
+#scoreEntry #playerAlias[aria-invalid=true]{outline-color:#ff887f}
+#scoreEntry #postScore,#scoreEntry #accept{white-space:nowrap;text-transform:uppercase;flex:none;border:2px solid #efffcb;color:#141635;background:#9bff6d;box-shadow:inset 0 -3px #53b93f}
+#scoreEntry #accept{color:#fff;background:#4b43a0;border-color:#abaaff;box-shadow:inset 0 -3px #2d236b}
+#scoreEntry #accept kbd{display:none}
+#scoreEntry button:focus-visible{outline:2px solid #ffe86d;outline-offset:1px}
+#scoreEntry #scoreHint{color:#e6e5ff;font:400 clamp(11px,2.8cqh,16px)/1.3 system-ui,sans-serif;min-height:1.3em;margin:0}
+#scoreEntry #passPanel{border-top:1px solid #6560b5;padding:1.2cqh 0 0;margin-top:1.4cqh;font:inherit;text-transform:uppercase;color:#fff}
+#scoreEntry #savedCode{font:inherit;letter-spacing:.16em;color:#ffe86d;background:none;padding:0}
+#scoreEntry #playerAlias::placeholder{color:#acabd3}
+#scoreEntry #postScore:disabled{opacity:.75}
+@container entry (max-height:365px){#menuFrame #scoreEntry{bottom:5%}}
+@container entry (max-height:300px){
+ #menuFrame #scoreEntry{bottom:3%;max-height:55%;width:min(96%,385px);padding:6px 8px;font-size:12px}
+ #scoreEntry .lbInputs{margin:4px 0}
+ #scoreEntry #passPanel{padding-top:2px;margin-top:3px}
+}
+@container entry (max-height:204px){
+ #menuFrame #scoreEntry{max-height:72%;bottom:2%}
+}
+</style>
+</head>
 <body><main>
 <header>
 <div class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="9" cy="11" r="8" fill="#63d5ff"/><circle cx="27" cy="11" r="8" fill="#71f4c7"/><circle cx="18" cy="26" r="8" fill="#ffca59"/><path stroke="white" stroke-width="3" stroke-linecap="round" d="M6 9l1-1m17 1 1-1M15 24l1-1"/></svg>
@@ -298,12 +343,17 @@ html.tinycade[data-theme=dark]{--bar:#39354d;--face:#333044;--ink:#faf9ff;--ligh
 <div role="status" id="notice" hidden></div><pre id="otherReset" hidden></pre>
 <div id="front" class="panel">
 <div class="row"><span class="small" id="pageName">Title screen</span><span class="small" id="menuSource">Built in</span><button id="leaderButton" type="button" class="lbButton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5M12 15v5m-5 1h10"/></svg>Leaderboard</button></div>
-<div id="menuFrame" class="screenFrame"><canvas id="frontScreen" width="256" height="224" aria-label="Title screen"></canvas></div>
-<form id="scoreEntry" hidden autocomplete="off">
-<div class="lbTitle"><label for="playerAlias">Leaderboard name</label><output id="entryTotal"></output></div>
-<div class="lbInputs"><input id="playerAlias" type="text" placeholder="Your nickname" maxlength="16" autocapitalize="words" spellcheck="false" aria-describedby="scoreHint" enterkeyhint="send"><button type="submit" class="primary" id="postScore">Save score</button></div>
-<p id="scoreHint" role="status"></p>
-</form>
+<div id="menuFrame" class="screenFrame"><canvas id="frontScreen" width="256" height="224" aria-label="Title screen"></canvas>
+<div id="scoreEntry" role="group" aria-label="1P leaderboard entry" hidden>
+  <div class="lbTitle"><label for="playerAlias">Enter name</label><output id="entryTotal"></output></div>
+  <div class="lbInputs">
+    <input id="playerAlias" type="text" placeholder="Your nickname" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="scoreHint" enterkeyhint="send">
+    <button type="button" id="postScore">Save score</button>
+  </div>
+  <p id="scoreHint" role="status"></p>
+  <div id="entryPassword"></div>
+</div>
+</div>
 <div id="passPanel" hidden>Password <output id="savedCode"></output></div>
 <div id="vsSetup" hidden class="hset">
 <label>1P <select id="h1" aria-label="Player 1 handicap"></select></label>
@@ -10389,7 +10439,7 @@ function mountTinyCade(){
   info.setAttribute('popovertarget',stats.id)
   const aim=group('tinyAim',$('scoreBar'),$('guide').parentElement,$('slider'),document.querySelector('.actions'))
   const bottom=group('tinyButtons',$('soundToggle'),$('menuNote'),aim,$('vsPads'),info,$('swap'),$('navButtons'))
-  const extra=group('tinyExtra',$('scoreEntry'),$('vsSetup'),$('passPanel'),$('end'),$('vsOverlay'))
+  const extra=group('tinyExtra',$('vsSetup'),$('passPanel'),$('end'),$('vsOverlay'))
   const dock=group('tinyDock',extra,bottom)
   main.append(viewport,dock,stats)
   new ResizeObserver(applyRatio).observe(viewport)
@@ -10914,6 +10964,12 @@ function renderMenu(){
     face.fillStyle='#080819';face.fillRect(0,0,256,224);
   }
   Screens.compose(screens,menuState,(key,x,y)=>{
+    // Make room for the name panel. It includes the original continue code.
+    if(menuState.page==='gameover'&&!$('scoreEntry').hidden){
+      if(key==='lost-0')y=7;
+      else if(key==='gameover')y=80;
+      else if(key!=='menu-pattern')return;
+    }
     const rect=screens.parts[key];
     face.drawImage(sheets['screen-parts'],...rect,x,y,rect[2],rect[3]);
   });
@@ -11201,6 +11257,7 @@ $('swap').onclick=e=>{
 };
 front.onclick=e=>{
   if(!game)return;
+  if(!$('scoreEntry').hidden){$('playerAlias').focus();return;}
   const m=menuState,p=m.page,b=front.getBoundingClientRect();
   const x=(e.clientX-b.left)*256/b.width,y=(e.clientY-b.top)*224/b.height;
   if(p==='handicap'){
@@ -11867,25 +11924,41 @@ const ShotLabLeaderboard=(()=>{
   field.addEventListener('input',()=>{
     field.removeAttribute('aria-invalid');hint.textContent=help;
   });
+  const pass=el('passPanel'),nav=el('navButtons'),passHome=document.createComment('password');
+  pass.before(passHome);
+  // A TinyCade frame permits scripts but blocks native HTML form submission.
+  // Use the same score action for the on-screen button and the keyboard.
+  send.addEventListener('click',saveScore);
   form.addEventListener('keydown',e=>{
+    if(e.isComposing){e.stopPropagation();return;}
+    if(e.target===field&&e.key==='Enter'){
+      e.preventDefault();
+      if(!e.repeat)saveScore();
+    }
     e.stopPropagation();
     if(e.key==='Escape'&&!current?.busy){e.preventDefault();accept.click();}
   });
   function menu(page){
     form.hidden=true;
+    if(form.contains(accept)){
+      nav.append(accept);
+      passHome.after(pass);
+    }
     if(page!=='gameover'||practice||challenge||!record){current=null;return;}
     const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
     current={token,score:run.score,round:run.round,rounds:run.trail||[]};
     el('entryTotal').textContent=number(run.score)+' pts  ·  Round '+String(run.round).padStart(2,'0');
+    form.querySelector('.lbInputs').append(accept);
+    el('entryPassword').append(pass);
     hint.textContent=help;form.hidden=false;
+    renderMenu();
     field.value='';field.disabled=false;field.removeAttribute('aria-invalid');
     send.disabled=false;send.textContent='Save score';
-    accept.firstChild.textContent='Skip ';
+    accept.textContent='Skip';
     field.focus({preventScroll:true});
-    requestAnimationFrame(()=>{if(!form.hidden)accept.scrollIntoView({block:'nearest'});});
+    form.scrollTop=0;
   }
-  form.addEventListener('submit',async e=>{
-    e.preventDefault();
+  async function saveScore(){
     const item=current;
     if(!item||item.busy||item.saved)return;
     const name=field.value.normalize('NFC').trim().replace(/ +/g,' ');
@@ -11913,7 +11986,7 @@ const ShotLabLeaderboard=(()=>{
       window.dispatchEvent(new CustomEvent('shotlab:leaderboard',{detail:{rank:item.rank,entries:result.entries}}));
       if(item!==current)return;
       hint.textContent='Score saved. '+scope+' · Rank #'+item.rank;
-      send.textContent='Saved';accept.firstChild.textContent='Results ';
+      send.textContent='Saved';accept.textContent='Results';
       render(result);open();
     }catch(err){
       if(item!==current)return;
@@ -11925,7 +11998,7 @@ const ShotLabLeaderboard=(()=>{
       item.busy=false;
       if(current===item)accept.disabled=false;
     }
-  });
+  }
   return {read,refresh,open,menu,get busy(){return !!current?.busy;}};
 })();
 window.ShotLabLeaderboard=ShotLabLeaderboard;
