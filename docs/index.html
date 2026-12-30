@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-E8vi22X7kfjChtMgZj7H7Y33IPieXdxdkOQHXN4b9Fw='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-MhW/V3cpK85UaFPeiMkxgVNYCs5Fi2f0JfEIffvnKZg='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -311,6 +311,15 @@ body:has(#scoreEntry:not([hidden])) :is(#navButtons,#menuNote){display:none!impo
 #scoreEntry #passPanel{margin:0;padding:0}
 #scoreEntry #savedCode{display:block;position:absolute;top:40%;left:10%;width:80%;height:51%;padding:0;letter-spacing:0;font:12px monospace}
 </style>
+<style>
+/* Transparent, focusable controls over the native 256 x 224 score screen. */
+body:has(#scoreDialog:not([hidden])) :is(#navButtons,#menuNote,#leaderButton){display:none!important}
+#menuFrame #scoreDialog{position:absolute;left:50%;top:0;transform:translateX(-50%);height:100%;aspect-ratio:256/224;z-index:2;pointer-events:none;opacity:0}
+#scoreDialog .scoreReadout{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#scoreDialog button{position:absolute;pointer-events:auto;touch-action:manipulation;top:75%;height:15%;width:34%;min-width:0;min-height:0;border:0;padding:0;cursor:pointer}
+#scoreDialog #lbReplay{left:14.25%}
+#scoreDialog #lbMenu{left:51.75%}
+</style>
 </head>
 <body><main>
 <header>
@@ -321,7 +330,7 @@ body:has(#scoreEntry:not([hidden])) :is(#navButtons,#menuNote){display:none!impo
 </header>
 <div role="status" id="notice" hidden></div><pre id="otherReset" hidden></pre>
 <div id="front" class="panel">
-<div class="row"><span class="small" id="pageName">Title screen</span><span class="small" id="menuSource">Built in</span><button id="leaderButton" type="button" class="lbButton" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5M12 15v5m-5 1h10"/></svg>Leaderboard</button></div>
+<div class="row"><span class="small" id="pageName">Title screen</span><span class="small" id="menuSource">Built in</span><button id="leaderButton" type="button" class="lbButton" aria-controls="scoreDialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v6a6 6 0 0 1-12 0zM6 5H2v2q0 5 5 5m11-7h4v2q0 5-5 5M12 15v5m-5 1h10"/></svg>Leaderboard</button></div>
 <div id="menuFrame" class="screenFrame"><canvas id="frontScreen" width="256" height="224" aria-label="Title screen"></canvas>
 <div id="scoreEntry" role="group" aria-label="1P leaderboard entry" hidden>
   <div class="lbTitle"><label for="playerAlias">Enter name</label><output id="entryTotal"></output></div>
@@ -451,9 +460,11 @@ body:has(#scoreEntry:not([hidden])) :is(#navButtons,#menuNote){display:none!impo
 </details>
 <footer>Native JavaScript · Runs offline · Your file stays in this tab</footer>
 </main>
-<dialog id="scoreDialog" class="lbCard" aria-labelledby="lbHeading">
-<div class="lbHeader"><div><div class="lbTag">Bust-A-Move &nbsp; / &nbsp; 1P Play</div><h2 id="lbHeading">Top 10 scores</h2></div><button id="lbClose" type="button" class="lbClose" aria-label="Close leaderboard">×</button></div>
-<p id="lbRank"></p><div data-score-table></div></dialog>
+<section id="scoreDialog" aria-label="1P leaderboard" hidden>
+<div class="scoreReadout" aria-live="polite"><span id="lbRank"></span><div data-score-table></div></div>
+<button type="button" id="lbReplay">Replay</button>
+<button type="button" id="lbMenu">Menu</button>
+</section>
 <script>// Native JS functions for the USA revision. All offsets below exclude copier metadata.
 // The interactive page has no instruction decoder or emulator in its game loop.
 'use strict';
@@ -10922,8 +10933,9 @@ async function load(file) {
 // Browser input around the recovered title and menu graphics.
 'use strict';
 const front=$('frontScreen'),face=front.getContext('2d');
-const closing=['continue','gameover','ending','advice','results'];
+const closing=['leaderboard','continue','gameover','ending','advice','results'];
 const pages={
+  leaderboard:'Leaderboard',
   continue:'Continue?',gameover:'Game Over',ending:'Ending',results:'Results',advice:'Final round cleared',
   title:'Title screen',modes:'Modes',start:'Where to start?',opponent:'Opponent',
   options:'Options',controls:'Controller Select',password:'Enter Password',handicap:'Handicap'
@@ -10938,11 +10950,9 @@ const optionValues=[['Easy','Normal','Difficult'],['Weak','Normal','Strong'],['O
 const frontKey={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Escape:'back',Backspace:'back',Enter:'ok',NumpadEnter:'ok',Space:'ok'};
 // Draw the name editor at native resolution with the original menu tiles.
 // The password alphabet omits vowels. Sample these from existing option labels.
-function drawNameEntry(){
+const menuFonts=new Map();
+function menuLetters(){
   const sheet=sheets['screen-parts'],parts=screens.parts;
-  const field=$('playerAlias'),save=$('postScore'),skip=$('accept');
-  const saved=save.disabled&&!skip.disabled,active=document.activeElement;
-  const time=reduced.matches?0:menuState.tick;
   const stamp=(key,x,y)=>{
     const r=parts[key];face.drawImage(sheet,...r,x,y,r[2],r[3]);
   };
@@ -10960,11 +10970,25 @@ function drawNameEntry(){
       x+=8;
     }
   }
-  function small(s,x,y){
-    const [u,v]=parts['title-font'];
+  function small(s,x,y,ink='white'){
+    // Palette-swap only the foreground pixels of the original 8x8 title font.
+    if(!menuFonts.has(ink)){
+      const font=document.createElement('canvas'),ctx=font.getContext('2d');
+      font.width=128;font.height=48;
+      ctx.drawImage(sheet,...parts['title-font'],0,0,128,48);
+      if(ink!=='white'){
+        const pixels=ctx.getImageData(0,0,128,48),a=pixels.data;
+        for(let i=0;i<a.length;i+=4)if(a[i]>128&&a[i+1]>128&&a[i+2]>128){
+          a[i]=ink==='gold'?255:140;a[i+1]=ink==='gold'?231:255;a[i+2]=ink==='gold'?70:143;
+        }
+        ctx.putImageData(pixels,0,0);
+      }
+      menuFonts.set(ink,font);
+    }
+    const font=menuFonts.get(ink);
     for(const ch of s){
       const n=ch.codePointAt(0)-32;
-      if(n>=0&&n<95)face.drawImage(sheet,u+(n%16)*8,v+(n>>4)*8,8,8,x,y,8,8);
+      if(n>=0&&n<95)face.drawImage(font,(n%16)*8,(n>>4)*8,8,8,x,y,8,8);
       else{
         // Keep supported international names legible outside the cartridge alphabet.
         face.save();face.font='bold 11px sans-serif';face.fillStyle='white';
@@ -10973,6 +10997,93 @@ function drawNameEntry(){
       x+=8;
     }
   }
+  return {stamp,label,small,center};
+}
+// Two sprite slots share a lane. A new pair enters only after the trailing
+// runner has left the picture. Artwork is taken from the VS operator sheets.
+function scoreRunners(t){
+  const lap=Math.floor((t+108)/504);
+  if(menuState.parade?.lap!==lap){
+    const lead=Math.floor(Math.random()*10);
+    const second=(lead+1+Math.floor(Math.random()*9))%10;
+    menuState.parade={lap,ids:[lead,second],right:Math.random()<0.5};
+  }
+  const {ids,right}=menuState.parade;
+  for(let slot=0;slot<2;slot++){
+    const id=ids[slot],age=(t+108)%504-78*slot;
+    const step=Math.floor(age/5)&7;
+    const x=Math.floor(age*0.7)-13;
+    if(x< -11||x>267)continue;
+    // A few enemies float in the upper half of their original 48px cells.
+    const base=id===3?33:id===2||id===8?34:39;
+    const mid=id===3||id===9?17:25;
+    const hop=base===39?[0,1,2,1,0,1,2,1][step]:0;
+    face.save();
+    if(right){face.translate(x,0);face.scale(-1,1);}
+    else face.translate(256-x,0);
+    face.drawImage(sheets['vs-crew'],step*48,id*96,48,48,-mid,222-base-hop,48,48);
+    face.restore();
+  }
+}
+function drawScorePage(){
+  const {stamp,label,small,center}=menuLetters();
+  const {entries,mine,status}=ShotLabLeaderboard.board;
+  const time=reduced.matches?0:menuState.tick;
+  stamp('menu-pattern',0,0);
+  const bar=(x,y,w,color='#bcbaff')=>{face.fillStyle=color;face.fillRect(x,y,w,1);};
+  label('LEADERBOARD',84,3);
+  bar(14,10,58);bar(184,10,58);
+  small('NAME',10,23,'gold');small('SCORE',166,23,'gold');small('RANK',216,23,'gold');
+  bar(8,33,240);
+  function row(entry,y,own){
+    const ink=own?'mint':'white';
+    if(own){
+      face.fillStyle='#181866';face.fillRect(5,y-1,246,11);
+      face.fillStyle='#8bff87';face.fillRect(5,y-1,2,11);
+    }
+    small(entry.name,10,y,ink);
+    const score=String(entry.score),place=String(entry.rank);
+    small(score,206-8*score.length,y,ink);
+    face.save();
+    face.translate(248,y);
+    face.scale(Math.min(1,5/place.length),1);
+    small(place,-8*place.length,0,own?'mint':entry.rank===1?'gold':'white');
+    face.restore();
+  }
+  const inTop=mine&&entries.some(e=>e.rank===mine.rank);
+  entries.forEach((e,i)=>row(e,37+11*i,e.rank===mine?.rank));
+  if(!entries.length){
+    const msg=status==='loading'?'LOADING SCORES...':status==='error'?'SCORES UNAVAILABLE':'NO SCORES YET';
+    small(msg,center(msg),80);
+    const line=status==='error'?'RETRYING SOON':status==='ready'?'PLAY 1P TO SET A SCORE':'';
+    small(line,center(line),96,'gold');
+  }
+  if(mine&&!inTop){
+    bar(8,150,78);bar(170,150,78);
+    small('YOUR SCORE',88,147,'mint');
+    row(mine,158,true);
+  }else{
+    bar(8,149,240);
+    if(inTop){
+      const rank='YOUR RANK  '+mine.rank;
+      small(rank,center(rank),155,'mint');
+    }
+  }
+  const menu=menuState.index===1;
+  stamp(menu?'frame-9':'frame-3',menu?148:40,169);
+  label('REPLAY',56,177);label('MENU',160,177);
+  const x=(menu?140:40)-(time%48<24?0:2);
+  face.fillStyle='#ffef49';
+  for(let n=0;n<5;n++)face.fillRect(x+n,180+n,1,9-2*n);
+  scoreRunners(time);
+}
+
+function drawNameEntry(){
+  const {stamp,label,small,center}=menuLetters();
+  const sheet=sheets['screen-parts'],parts=screens.parts;
+  const field=$('playerAlias'),save=$('postScore'),skip=$('accept');
+  const saved=save.disabled&&!skip.disabled,active=document.activeElement;
+  const time=reduced.matches?0:menuState.tick;
   function value(n,x){
     const s=Screens.digits(n);
     [...s].forEach((digit,i)=>stamp('num-lit-'+digit,center(s,x)+8*i,39));
@@ -11025,6 +11136,7 @@ function drawNameEntry(){
 function renderMenu(){
   menuBackground();
   face.imageSmoothingEnabled=false;
+  if(menuState.page==='leaderboard')return drawScorePage();
   if(menuState.page==='gameover'&&!$('scoreEntry').hidden)return drawNameEntry();
   if(menuState.page==='ending'){
     face.fillStyle='#080819';face.fillRect(0,0,256,224);
@@ -11039,9 +11151,9 @@ function renderMenu(){
   }
 }
 function animateMenu(){
-  if($('scoreDialog').open)return;
   const m=menuState;
   ++m.tick;
+  if(m.page==='leaderboard'){if(!reduced.matches&&m.tick%2===0)renderMenu();return;}
   if(m.page==='gameover'&&!$('scoreEntry').hidden){
     if(m.tick%2===0)renderMenu();
     return;
@@ -11088,6 +11200,7 @@ function finishRun(page){
 function nextPage(){
   if(ShotLabLeaderboard.busy)return;
   const m=menuState;
+  if(m.page==='gameover'&&!$('scoreEntry').hidden)return ShotLabLeaderboard.open();
   if(m.page==='continue'){
     if(m.index===1)return finishRun('gameover');
     const retry=Campaign.retry(run);
@@ -11207,6 +11320,7 @@ function menuInfo(){
   renderMenu();
 }
 function showMenu(page,index=0){
+  if(page==='leaderboard')menuState.parade=null;
   if(page==='handicap')Duel.setup();
   AudioPlayer.screen(page,launched,run.credits>=4);
   playing=false;buttons=pending=0;
@@ -11249,6 +11363,12 @@ function navigate(command){
   if(!game||playing)return;
   const m=menuState,p=m.page,i=m.index,ok=command==='ok';
   if(p!=='title'||ok)AudioPlayer.fx(ok?12:11);
+  if(p==='leaderboard'){
+    if(ok||command==='back')return ShotLabLeaderboard.leave(ok&&i===0);
+    m.index=1-i;
+    $(m.index?'lbMenu':'lbReplay').focus({preventScroll:true});
+    renderMenu();return;
+  }
   if(closing.includes(p)){
     if(p==='continue'&&command!=='ok'){
       m.index=command==='back'?1:1-i;
@@ -11329,6 +11449,7 @@ front.onclick=e=>{
     if(y>=141&&y<196&&slot>=0&&slot<5)Duel.handicap(lane,0,slot+1);
     return;
   }
+  if(p==='leaderboard')return;
   if(p==='title'||(closing.includes(p)&&p!=='continue'))return navigate('ok');
   if(p==='continue'){
     if(y>=88&&y<152){m.index=y<120?0:1;navigate('ok');}
@@ -11919,7 +12040,8 @@ const ShotLabLeaderboard=(()=>{
   const file=location.protocol==='file:',widget=!el('scoreDialog');
   
   const key='shotlab.1p.scores.v1';
-  let channel=null,current=null,highlight=null,loading=0;
+  let channel=null,current=null,loading=0,snapshot=false;
+  let board={entries:[],mine:null,status:'loading'};
   try{if(!file)channel=new BroadcastChannel(key);}catch{}
   const number=n=>n.toLocaleString('en-US');
   const localEntries=()=>JSON.parse(localStorage.getItem(key)||'[]');
@@ -11940,16 +12062,20 @@ const ShotLabLeaderboard=(()=>{
   const scope=file?'This browser only':'Shared leaderboard';
   find('.lbScope').textContent=scope;
   function render(data){
+    const mine=snapshot?board.mine:data.personalBest||null;
+    board={entries:data.entries.slice(0,10),mine,status:'ready'};
     rows.replaceChildren();
     for(const entry of data.entries.slice(0,10)){
       const tr=rows.insertRow();
-      if(data.personalBest?.rank===entry.rank||(highlight?.name===entry.name&&highlight.createdAt===entry.createdAt))tr.className='lbYou';
+      if(mine?.rank===entry.rank)tr.className='lbYou';
       for(const value of [entry.rank,entry.name,String(entry.round).padStart(2,'0'),number(entry.score)]){
         const cell=tr.insertCell();cell.textContent=value;
       }
     }
-    const best=data.personalBest;
-    if(!widget && !file)el('lbRank').textContent=best?'Your best: #'+best.rank+' / '+best.name+' / '+number(best.score)+' pts':'';
+    if(!widget){
+      el('lbRank').textContent=mine?'Your entry: '+mine.name+', '+number(mine.score)+' points, place '+mine.rank:'';
+      if(!el('scoreDialog').hidden)renderMenu();
+    }
     root.dataset.state='ready';
     notice.textContent=rows.children.length?'':'No scores yet. Finish a 1P game to claim the first spot.';
   }
@@ -11961,12 +12087,14 @@ const ShotLabLeaderboard=(()=>{
       if(id===loading)render(data);
     }catch{
       if(id!==loading)return;
+      board.status='error';
+      if(!widget&&!el('scoreDialog').hidden)renderMenu();
       root.dataset.state='error';
       notice.textContent=file?'Local storage is unavailable.':'Could not load scores. Check the leaderboard service and try again.';
     }
   }
   find('.lbRefresh').onclick=refresh;
-  const visible=()=>!document.hidden&&(widget||el('scoreDialog').open);
+  const visible=()=>!document.hidden&&(widget||(!el('scoreDialog').hidden&&!snapshot));
   const update=()=>{if(visible())refresh();};
   if(channel)channel.onmessage=update;
   window.addEventListener('storage',e=>{if(e.key===key)update();});
@@ -11977,14 +12105,52 @@ const ShotLabLeaderboard=(()=>{
   const dialog=el('scoreDialog'),form=el('scoreEntry'),field=el('playerAlias'),send=el('postScore');
   const hint=el('scoreHint'),heading=el('lbRank'),accept=el('accept');
   const help=file?'Saved only in this browser.':'Your nickname, score and round will be public.';
-  function open(){
-    heading.textContent=current?.saved?'Submitted at #'+current.rank+'  ·  '+number(current.score)+' pts':'';
-    if(!dialog.open)dialog.showModal();
-    refresh();
+  const replay=el('lbReplay'),menuButton=el('lbMenu');
+  el('menuFrame').append(dialog);
+  find('.lbRefresh').hidden=true;
+  function open(result=null){
+    if(current?.busy&&!current.saved)return;
+    // A completed run keeps its own rank and table in the same snapshot.
+    // Opening from the title (or skipping entry) reads the current best.
+    loading++;
+    snapshot=!!result;
+    const mine=result?{rank:result.rank,name:current.name,score:current.score,round:current.round}:null;
+    board={entries:[],mine,status:'loading'};
+    rows.replaceChildren();
+    heading.textContent='';
+    root.dataset.state='loading';
+    if(result)render(result);
+    showMenu('leaderboard');
+    replay.focus({preventScroll:true});
+    if(!result)refresh();
   }
-  el('leaderButton').onclick=open;
-  el('lbClose').onclick=()=>dialog.close();
-  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  function leave(play){
+    if(dialog.hidden)return;
+    dialog.hidden=true;
+    loading++;snapshot=false;
+    if(play){
+      menuState.page='modes';
+      playBoard(true);
+    }else showMenu('modes');
+  }
+  el('leaderButton').onclick=()=>open();
+  for(const [index,button] of [replay,menuButton].entries()){
+    const select=()=>{
+      if(dialog.hidden||menuState.index===index)return;
+      menuState.index=index;renderMenu();
+    };
+    button.addEventListener('focus',select);
+    button.addEventListener('pointerenter',select);
+    button.onclick=()=>{AudioPlayer.fx(12);leave(index===0);};
+  }
+  dialog.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey)return;
+    const key=frontKey[e.code];
+    if(!key)return;
+    e.preventDefault();
+    if(!e.repeat)navigate(key);
+  });
   field.addEventListener('input',()=>{
     field.removeAttribute('aria-invalid');hint.textContent=help;
   });
@@ -12022,6 +12188,8 @@ const ShotLabLeaderboard=(()=>{
     if(e.key==='Escape'&&!current?.busy){e.preventDefault();accept.click();}
   });
   function menu(page){
+    dialog.hidden=page!=='leaderboard';
+    el('leaderButton').hidden=['gameover','continue','leaderboard','ending','advice'].includes(page);
     form.hidden=true;
     if(form.contains(accept)){
       nav.append(accept);
@@ -12064,25 +12232,23 @@ const ShotLabLeaderboard=(()=>{
       }else result=await request({method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({token,name,score,round,rounds})});
       item.saved=true;item.rank=result.rank;
-      highlight=result.entries.find(r=>r.rank===item.rank);
+      item.name=name;
       channel?.postMessage('refresh');
       window.dispatchEvent(new CustomEvent('shotlab:leaderboard',{detail:{rank:item.rank,entries:result.entries}}));
       if(item!==current)return;
-      hint.textContent='Score saved. '+scope+' · Rank #'+item.rank;
-      send.textContent='Saved';accept.textContent='Results';
-      renderMenu();render(result);open();
+      open(result);
     }catch(err){
       if(item!==current)return;
       field.disabled=send.disabled=false;
       hint.textContent=file?'Could not save. Check browser storage.':
-        (err.name==='AbortError'?'Request timed out.':err.message)+' Retry or skip to Results.';
+        (err.name==='AbortError'?'Request timed out.':err.message)+' Retry or skip to the leaderboard.';
       field.focus();
     }finally{
       item.busy=false;
       if(current===item)accept.disabled=false;
     }
   }
-  return {read,refresh,open,menu,get busy(){return !!current?.busy;}};
+  return {read,refresh,open,menu,leave,get board(){return board;},get busy(){return !!current?.busy;}};
 })();
 window.ShotLabLeaderboard=ShotLabLeaderboard;
 
