@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-/EqaR/73Z1PZjm+u/BdlHJqbxwQksKtRtCY0Q3K30zE='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-TNyXlNu7HFwFGJz9Hk2rXMEH9vH4iw3u11LUaqOwvv4='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -10291,8 +10291,10 @@ const guideModes=['Default','Always on','Always off'];
 const guideKey='shotlab.guide.v1';
 const ratioModes=['Dynamic','4:3','16:9'];
 const ratioKey='shotlab.ratio.v1';
+// TinyCade sizes each new player to 4:3 and lets the game follow later resizes.
+const tinyCadeFrame=window.parent!==window && new URLSearchParams(location.search).has('tinycade');
 menuState.ratioMode=0;
-try{
+if(!tinyCadeFrame)try{
   const saved=ratioModes.indexOf(localStorage.getItem(ratioKey));
   if(saved>=0)menuState.ratioMode=saved;
 }catch{}
@@ -10304,7 +10306,7 @@ function applyRatio(){
 }
 function setRatioMode(n){
   menuState.ratioMode=n;
-  try{localStorage.setItem(ratioKey,ratioModes[n]);}catch{}
+  if(!tinyCadeFrame)try{localStorage.setItem(ratioKey,ratioModes[n]);}catch{}
   applyRatio();
   window.dispatchEvent(new Event('shotlab-ratio'));
 }
