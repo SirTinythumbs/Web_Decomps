@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-prM8dFpxSyOnVxKywlrZYAmeEDPVN5daMHgjg1I1mbY='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-pJWoh8OUDigmWpLCCk4srJV2vmmuscpxS1aqt8TXb90='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -10943,7 +10943,8 @@ function refresh(note) {
   $('credits').hidden=challenge||!record;
   $('shots').textContent=game.turns;$('popped').textContent=game.popped;$('fallen').textContent=game.dropped;
   $('status').textContent=note;
-  const end=game.phase!=='ready';$('end').hidden=!end;
+  const end=game.phase!=='ready';
+  $('end').hidden=game.phase!=='lost';
   $('end').classList.add('cleared');
   $('status').hidden=end;
   if(end) {
@@ -11115,7 +11116,11 @@ function point(e) {
   if(dx*dx+dy*dy<4)return;
   setAim(Math.round(64+Math.atan2(dx,Math.max(0,dy))*128/Math.PI));
 }
-$('board').onpointerdown=e=>{if(!e.isPrimary)return;$('board').setPointerCapture(e.pointerId);point(e);};
+$('board').onpointerdown=e=>{
+  if(!e.isPrimary)return;
+  if(game.phase==='won'&&e.button===0)return settleRound();
+  $('board').setPointerCapture(e.pointerId);point(e);
+};
 $('board').onpointermove=e=>{if($('board').hasPointerCapture(e.pointerId))point(e);};
 $('open').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load(f);};
