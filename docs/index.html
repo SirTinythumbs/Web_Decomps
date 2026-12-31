@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-aadrdOoy7sDJA+YO9uwDJVHSidKi8hRI1UA3OwQ/k1w='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-2HmD42O2q85pVC5la8ApqyMfZc6so2MPMn4Op4Wmaew='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -11214,7 +11214,14 @@ function menuLetters(){
       const font=document.createElement('canvas'),ctx=font.getContext('2d');
       font.width=128;font.height=48;
       ctx.drawImage(sheet,...parts['title-font'],0,0,128,48);
-      if(ink!=='white'){
+      if(ink==='name'){
+        const pixels=ctx.getImageData(0,0,128,48),a=pixels.data;
+        for(let i=0;i<a.length;i+=4){
+          if(a[i]<128||a[i+1]<128||a[i+2]<128)a[i+3]=0;
+          else a[i]=a[i+1]=a[i+2]=255;
+        }
+        ctx.putImageData(pixels,0,0);
+      }else if(ink!=='white'){
         const pixels=ctx.getImageData(0,0,128,48),a=pixels.data;
         for(let i=0;i<a.length;i+=4)if(a[i]>128&&a[i+1]>128&&a[i+2]>128){
           a[i]=ink==='gold'?255:140;a[i+1]=ink==='gold'?231:255;a[i+2]=ink==='gold'?70:143;
@@ -11360,27 +11367,25 @@ function drawNameEntry(){
   const onSkip=saved||active===skip||(active!==save&&!save.disabled&&skip.matches(':hover'));
   const onSave=!onSkip&&(active===save||save.matches(':hover'));
   const typing=!field.disabled&&!onSkip&&!onSave;
-  if(typing)stamp('frame-7',56,110);
   const cursor=Screens.cycle(screens.cursor,time).key;
   if(!skip.disabled)stamp(cursor,(typing?16:onSkip?(saved?100:112):24),typing?92:121);
   const start=field.selectionStart,end=field.selectionEnd;
-  if(active===field&&end>start){
-    face.fillStyle='#17146f';face.fillRect(88+8*start,119,(end-start)*8,13);
-  }
-  for(let i=0;i<10;i++){
-    face.fillStyle=typing&&start===i&&time%48<28?'#ffff29':'#aaa9f5';
-    face.fillRect(89+i*8,131,6,1);
-  }
-  small(field.value,88,121);
-  if(typing&&start===end&&time%48<28){
-    face.fillStyle='#ffff29';face.fillRect(87+start*8,120,1,10);
+  face.fillStyle='#fff';
+  for(let i=0;i<10;i++)face.fillRect(89+i*8,131,6,1);
+  small(field.value,88,121,'name');
+  if(typing){
+    face.fillStyle='#ffff29';
+    if(start!==end){
+      face.fillRect(87+start*8,120,1,10);
+      face.fillRect(88+end*8,120,1,10);
+    }else if(time%48<28)face.fillRect(87+start*8,120,1,10);
   }
   const hint=$('scoreHint').textContent;
   const help=skip.disabled?'SAVING...':saved?'SAVED  '+(hint.match(/Rank #\d+/)?.[0]||''):
     field.hasAttribute('aria-invalid')?(field.value.trim()?'Choose another name':'Enter a name or choose SKIP'):
     hint.includes('Retry')||hint.includes('Could not save')?'Save failed. Try again':
-    location.protocol==='file:'?'This browser only':'10 MAX - NAME & SCORE PUBLIC';
-  small(help,center(help),211);
+    location.protocol==='file:'?'This browser only':'NAME & SCORE PUBLIC';
+  small(help,center(help),211,'name');
   if(onSave)stamp('frame-9',60,140);
   if(onSkip)stamp(saved?'frame-3':'frame-9',saved?136:148,140);
   const left=saved?'SAVED':'SAVE',right=saved?'RESULTS':'SKIP';
