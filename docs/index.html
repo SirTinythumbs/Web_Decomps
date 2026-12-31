@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-awokjiqflpPNyAz/dT2qswyIVE1V8ZwlxWtNmferj4o='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-ge6Emg4D0jkuWBnp6e3cNbzIHxC3VDiBQjWy9ovwhTY='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -304,7 +304,7 @@ body:has(#scoreEntry:not([hidden])) :is(#navButtons,#menuNote){display:none!impo
  padding:0;margin:0;border:none;box-shadow:none;pointer-events:auto;
  height:14.285714%;touch-action:manipulation;cursor:pointer
 }
-#scoreEntry #playerAlias{left:25%;width:50%;top:49%;font:16px monospace;cursor:text}
+#scoreEntry #playerAlias{left:34.375%;width:31.25%;top:49%;font:16px monospace;cursor:text}
 #scoreEntry #postScore{left:17.1875%;width:32%;top:64%}
 #scoreEntry #accept{left:55%;width:29%;top:64%}
 #scoreEntry #entryPassword{left:28%;width:44%;top:76%;height:16%;cursor:text}
@@ -335,7 +335,7 @@ body:has(#scoreDialog:not([hidden])) :is(#navButtons,#menuNote,#leaderButton){di
 <div id="scoreEntry" role="group" aria-label="1P leaderboard entry" hidden>
   <div class="lbTitle"><label for="playerAlias">Enter name</label><output id="entryTotal"></output></div>
   <div class="lbInputs">
-    <input id="playerAlias" type="text" placeholder="Your nickname" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="scoreHint" enterkeyhint="send">
+    <input id="playerAlias" type="text" placeholder="Your nickname" maxlength="10" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="scoreHint" enterkeyhint="send">
     <button type="button" id="postScore">Save score</button>
   </div>
   <p id="scoreHint" role="status"></p>
@@ -11040,16 +11040,7 @@ function drawScorePage(){
   bar(8,33,240);
   function row(entry,y,own){
     const ink=own?'mint':'white';
-    if(own){
-      face.fillStyle='#181866';face.fillRect(5,y-1,246,11);
-      face.fillStyle='#8bff87';face.fillRect(5,y-1,2,11);
-    }
-    // Keep long aliases at native pixel size and pan within the name column.
-    const chars=Array.from(entry.name),extra=Math.max(0,chars.length*8-104);
-    const cycle=extra*2+120,offset=Math.min(extra,Math.max(0,Math.abs(time%cycle-cycle/2)-30));
-    face.save();face.beginPath();face.rect(10,y,104,10);face.clip();
-    small(reduced.matches&&extra?chars.slice(0,11).join('')+'..':entry.name,10-(extra&&!reduced.matches?extra-offset:0),y,ink);
-    face.restore();
+    small(entry.name,10,y,ink);
     const stage=String(entry.round).padStart(2,'0');
     small(stage,128-4*stage.length,y,ink);
     const score=String(entry.score),place=String(entry.rank);
@@ -11115,21 +11106,21 @@ function drawNameEntry(){
   if(!skip.disabled)stamp(cursor,(typing?16:onSkip?(saved?100:112):24),typing?92:121);
   const start=field.selectionStart,end=field.selectionEnd;
   if(active===field&&end>start){
-    face.fillStyle='#17146f';face.fillRect(64+8*start,119,(end-start)*8,13);
+    face.fillStyle='#17146f';face.fillRect(88+8*start,119,(end-start)*8,13);
   }
-  for(let i=0;i<16;i++){
+  for(let i=0;i<10;i++){
     face.fillStyle=typing&&start===i&&time%48<28?'#ffff29':'#aaa9f5';
-    face.fillRect(65+i*8,131,6,1);
+    face.fillRect(89+i*8,131,6,1);
   }
-  small(field.value,64,121);
+  small(field.value,88,121);
   if(typing&&start===end&&time%48<28){
-    face.fillStyle='#ffff29';face.fillRect(63+start*8,120,1,10);
+    face.fillStyle='#ffff29';face.fillRect(87+start*8,120,1,10);
   }
   const hint=$('scoreHint').textContent;
   const help=skip.disabled?'SAVING...':saved?'SAVED  '+(hint.match(/Rank #\d+/)?.[0]||''):
-    field.hasAttribute('aria-invalid')?(field.value.trim()?'Use letters or numbers':'Enter a name or choose SKIP'):
+    field.hasAttribute('aria-invalid')?(field.value.trim()?'Choose another name':'Enter a name or choose SKIP'):
     hint.includes('Retry')||hint.includes('Could not save')?'Save failed. Try again':
-    location.protocol==='file:'?'This browser only':'Name, score & round public';
+    location.protocol==='file:'?'This browser only':'10 MAX - NAME & SCORE PUBLIC';
   small(help,center(help),211);
   if(onSave)stamp('frame-9',60,140);
   if(onSkip)stamp(saved?'frame-3':'frame-9',saved?136:148,140);
@@ -12045,6 +12036,11 @@ const Duel=(()=>{
 
 // Shared by the game, the embeddable table and the host example.
 'use strict';
+function validPlayerName(name){
+  if(typeof name!=='string'||name!==name.trim()||!/^[A-Za-z0-9][A-Za-z0-9 _]{0,9}$/.test(name))return false;
+  const folded=name.toLowerCase().replace(/[ _]/g,'').replace(/[013457]/g,d=>'oieast'['013457'.indexOf(d)]);
+  return !/(fuck|shit|bitch|cunt|asshole|dickhead|cockhead|pussy|bastard|bullshit|nigg(er|a)|faggot|whore|^ass$|^dick$|^cock$|^twat$|^slut$)/.test(folded);
+}
 const ShotLabLeaderboard=(()=>{
   const el=id=>document.getElementById(id);
   const file=location.protocol==='file:',widget=!el('scoreDialog');
@@ -12191,7 +12187,7 @@ const ShotLabLeaderboard=(()=>{
   field.addEventListener('click',e=>{
     if(!e.detail||field.selectionStart!==field.selectionEnd)return;
     const r=field.getBoundingClientRect();
-    const index=Math.max(0,Math.min(field.value.length,Math.round(16*(e.clientX-r.left)/r.width)));
+    const index=Math.max(0,Math.min(field.value.length,Math.round(10*(e.clientX-r.left)/r.width)));
     field.setSelectionRange(index,index);
   });
   send.addEventListener('click',saveScore);
@@ -12204,7 +12200,7 @@ const ShotLabLeaderboard=(()=>{
     e.stopPropagation();
     if(e.key==='Escape'&&!current?.busy){e.preventDefault();accept.click();}
   });
-  function menu(page){
+  async function menu(page){
     dialog.hidden=page!=='leaderboard';
     el('leaderButton').hidden=['gameover','continue','leaderboard','ending','advice'].includes(page);
     form.hidden=true;
@@ -12215,6 +12211,22 @@ const ShotLabLeaderboard=(()=>{
     if(page!=='gameover'||practice||challenge||!record){current=null;return;}
     const token=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
     current={token,score:run.score,round:run.round,rounds:run.trail||[]};
+    // Keep the controls hidden until the shared best is known.
+    const item=current;
+    item.busy=true;accept.disabled=true;
+    try{
+      const data=await read();
+      if(current!==item)return;
+      const best=data.personalBest;
+      if(best&&item.score<=best.score){
+        item.busy=false;accept.disabled=false;
+        open(data);return;
+      }
+    }catch{
+      // Allow a retry or skip on a network outage. The server also checks the best.
+    }
+    if(current!==item)return;
+    item.busy=false;accept.disabled=false;
     el('entryTotal').textContent=number(run.score)+' pts  ·  Round '+String(run.round).padStart(2,'0');
     form.querySelector('.lbInputs').append(accept);
     el('entryPassword').append(pass);
@@ -12230,8 +12242,8 @@ const ShotLabLeaderboard=(()=>{
     const item=current;
     if(!item||item.busy||item.saved)return;
     const name=field.value.normalize('NFC').trim().replace(/ +/g,' ');
-    if(!/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _.'-]{0,15}$/u.test(name)){
-      hint.textContent='Use 1–16 characters. Start with a letter or number.';
+    if(!validPlayerName(name)){
+      hint.textContent='Choose another name. Use 1-10 letters, digits, spaces or underscores.';
       field.setAttribute('aria-invalid','true');field.focus();return;
     }
     field.value=name;field.removeAttribute('aria-invalid');
