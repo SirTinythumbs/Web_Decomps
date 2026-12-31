@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-I3KtjylBt8ePjUGurIvDZYVfZy+Jj7GeGCCkk/QqAIw='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-LdGk8Oe8+Q98Pnr4iXWDKYVqjk+obiXWCOXRWd/tYfY='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -11220,12 +11220,19 @@ function renderMenu(){
     face.drawImage(sheets['screen-parts'],...rect,x,y,rect[2],rect[3]);
   });
   if(menuState.page==='title'){
-    const {label,stamp}=menuLetters();
-    const y=133+24*menuState.index;
-    stamp('frame-3',88,y-8);
-    stamp(Screens.cycle(screens.cursor,reduced.matches?0:menuState.tick).key,60,y-24);
-    label('START',108,133);
-    label(launched?'RESUME':'PLAY NOW',launched?104:96,157);
+    const {label}=menuLetters();
+    // Match the original PUSH START cadence without restarting the star field.
+    const lit=reduced.matches||(menuState.tick-(menuState.flashStart||0))%60<30;
+    function option(index,text,y){
+      const selected=menuState.index===index;
+      if(selected&&!lit)return;
+      face.save();
+      if(!selected)face.globalAlpha=reduced.matches?0.55:0.75;
+      label(text,128-4*text.length,y);
+      face.restore();
+    }
+    option(0,'START',133);
+    option(1,launched?'RESUME':'PLAY NOW',157);
   }
   if(menuState.page==='modes')menuLetters().label('LEADERBOARD',84,184);
   if(menuState.page==='handicap')Duel.portraits(face);
@@ -11409,7 +11416,7 @@ const navHome=document.createComment('menu controls');
 $('navButtons').before(navHome);
 function titleSelect(index){
   if(playing||menuState.page!=='title'||menuState.index===index)return;
-  menuState.index=index;
+  menuState.index=index;menuState.flashStart=menuState.tick;
   renderMenu();
 }
 for(const [index,id] of ['accept','swap'].entries()){
@@ -11434,7 +11441,7 @@ function showMenu(page,index=0){
   const quick=!launched&&!closing.includes(page)&&!['opponent','handicap'].includes(page);
   positionQuickStart(quick||page==='title',page==='title');
   $('swap').hidden=closing.includes(page);
-  Object.assign(menuState,{page,index,tick:0,column:0});
+  Object.assign(menuState,{page,index,tick:0,column:0,flashStart:0});
   $('gameLayout').hidden=true;$('front').hidden=false;
   $('swap').textContent=launched?'Resume':page==='opponent'||page==='handicap'?'VS Play':'Play Now';
   $('swap').disabled=$('accept').disabled=false;
@@ -11497,7 +11504,7 @@ function navigate(command){
   }else if(p==='title'){
     if(ok)return i?playBoard():showMenu('modes');
     if(vertical){
-      m.index=1-i;AudioPlayer.fx(11);
+      m.index=1-i;m.flashStart=m.tick;AudioPlayer.fx(11);
       if($('navButtons').contains(document.activeElement))$(m.index?'swap':'accept').focus({preventScroll:true});
     }
   }else if(p==='handicap'){
