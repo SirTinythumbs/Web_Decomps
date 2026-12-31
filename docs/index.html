@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-bZGXEbeVeLCd+8siR/j6cpzhLpgPHxp7Zfa9tjey7XA='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-xK9mgCGXP/SiwhgpBUpEVUhM+5EkNm9px1Fe6TErMdc='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -11038,21 +11038,20 @@ function drawScorePage(){
   bar(14,10,58);bar(184,10,58);
   small('NAME',10,23,'gold');small('ROUND',108,23,'gold');small('SCORE',168,23,'gold');small('RANK',216,23,'gold');
   bar(8,33,240);
-  function row(entry,y,own){
-    const ink=own?'mint':'white';
-    small(entry.name,10,y,ink);
+  function row(entry,y){
+    small(entry.name,10,y);
     const stage=String(entry.round).padStart(2,'0');
-    small(stage,128-4*stage.length,y,ink);
+    small(stage,128-4*stage.length,y);
     const score=String(entry.score),place=String(entry.rank);
-    small(score,208-8*score.length,y,ink);
+    small(score,208-8*score.length,y);
     face.save();
     face.translate(248,y);
     face.scale(Math.min(1,5/place.length),1);
-    small(place,-8*place.length,0,own?'mint':entry.rank===1?'gold':'white');
+    small(place,-8*place.length,0);
     face.restore();
   }
   const inTop=mine&&entries.some(e=>e.rank===mine.rank);
-  entries.forEach((e,i)=>row(e,37+11*i,e.rank===mine?.rank));
+  entries.forEach((e,i)=>row(e,37+11*i));
   if(!entries.length){
     const msg=status==='loading'?'LOADING SCORES...':status==='error'?'SCORES UNAVAILABLE':'NO SCORES YET';
     small(msg,center(msg),80);
@@ -11062,7 +11061,7 @@ function drawScorePage(){
   if(mine&&!inTop){
     bar(8,150,78);bar(170,150,78);
     small('YOUR SCORE',88,147,'mint');
-    row(mine,158,true);
+    row(mine,158);
   }else{
     bar(8,149,240);
     if(inTop){
