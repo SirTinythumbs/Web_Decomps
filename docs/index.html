@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-SX1wudYJlYeD9ko4YmXbSn/QMTHCJoSEr107MXrWDtI='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-TStfh+Bmzf82EEm2+znNqzVScjFp67bPake6iK0iTSw='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -11405,11 +11405,9 @@ function renderMenu(){
   if(menuState.page==='modes')menuLetters().label('LEADERBOARD',84,184);
   if(menuState.page==='modes'||menuState.page==='title'){
     const up=$('handheld').hidden;
-    for(let dy=0;dy<=1;dy++){
-      face.fillStyle=!dy?'#11112c':menuState.index===5?'#ffe746':'#fff';
-      for(let row=0;row<5;row++){
-        face.fillRect(231+2*row,203+(up?4-row:row)*2+(1-dy)*2,18-4*row,2);
-      }
+    face.fillStyle=menuState.index===5?'#ffe746':'#fff';
+    for(let row=0;row<5;row++){
+      face.fillRect(231+2*row,203+(up?4-row:row)*2,18-4*row,2);
     }
   }
   if(menuState.page==='handicap')Duel.portraits(face);
