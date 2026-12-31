@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-pJWoh8OUDigmWpLCCk4srJV2vmmuscpxS1aqt8TXb90='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-aadrdOoy7sDJA+YO9uwDJVHSidKi8hRI1UA3OwQ/k1w='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -10944,8 +10944,7 @@ function refresh(note) {
   $('shots').textContent=game.turns;$('popped').textContent=game.popped;$('fallen').textContent=game.dropped;
   $('status').textContent=note;
   const end=game.phase!=='ready';
-  $('end').hidden=game.phase!=='lost';
-  $('end').classList.add('cleared');
+  $('end').hidden=true;
   $('status').hidden=end;
   if(end) {
     const won=game.phase==='won';
@@ -11118,7 +11117,7 @@ function point(e) {
 }
 $('board').onpointerdown=e=>{
   if(!e.isPrimary)return;
-  if(game.phase==='won'&&e.button===0)return settleRound();
+  if(game.phase!=='ready'&&e.button===0)return settleRound();
   $('board').setPointerCapture(e.pointerId);point(e);
 };
 $('board').onpointermove=e=>{if($('board').hasPointerCapture(e.pointerId))point(e);};
