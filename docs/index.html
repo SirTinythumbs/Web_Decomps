@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-TStfh+Bmzf82EEm2+znNqzVScjFp67bPake6iK0iTSw='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-DI2ap7TsvJtt/9x5I4/zfFtfTUEe5ONXRLPUIiPovvs='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -366,7 +366,7 @@ body:has(.startActions) :is(#menuNote,#tinyDock,#front>.row){display:none!import
 #padTarget{position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:100%;aspect-ratio:256/224;pointer-events:none;z-index:5}
 #padTarget #padToggle{pointer-events:auto;bottom:0;right:0;width:max(12.5%,40px);height:max(14.286%,40px);opacity:0}
 #padTarget:focus-within #padToggle:focus-visible{opacity:1;color:transparent;text-shadow:none}
-#handheld .grip{position:absolute;top:14%;height:66%;width:20px;cursor:ew-resize;touch-action:none;z-index:3}
+#handheld .grip{position:absolute;top:14%;height:66%;width:12px;cursor:ew-resize;touch-action:none;z-index:3}
 #handheld .grip[data-edge=left]{left:0}
 #handheld .grip[data-edge=right]{right:0}
 #handheld .grip::after{
@@ -11741,21 +11741,25 @@ $('swap').onclick=e=>{
   if(playing&&game.phase!=='ready'&&!challenge&&record)return settleRound();
   if(playing)showMenu('modes');else playBoard();
 };
-front.onclick=e=>{
+function hoverMenuChoice(index,column=menuState.column){
+  if(index<0||(menuState.index===index&&menuState.column===column))return;
+  menuState.index=index;menuState.column=column;
+  menuInfo();
+}
+function pointAtMenu(e,hover){
   if(!game)return;
-  if(!$('scoreEntry').hidden){$('playerAlias').focus();return;}
+  if(!$('scoreEntry').hidden){if(!hover)$('playerAlias').focus();return;}
   const m=menuState,p=m.page,b=front.getBoundingClientRect();
   const x=(e.clientX-b.left)*256/b.width,y=(e.clientY-b.top)*224/b.height;
   if(p==='handicap'){
+    if(hover)return;
     const lane=x>=128?1:0,slot=Math.floor(((x-128*lane)-20)/16);
     if(y>=141&&y<196&&slot>=0&&slot<5)Duel.handicap(lane,0,slot+1);
     return;
   }
-  if(p==='leaderboard')return;
-  if(p==='title')return;
-  if(closing.includes(p)&&p!=='continue')return navigate('ok');
-  if(p==='continue'){
-    if(y>=88&&y<152){m.index=y<120?0:1;navigate('ok');}
+  if(p==='leaderboard'||p==='title')return;
+  if(closing.includes(p)&&p!=='continue'){
+    if(!hover)navigate('ok');
     return;
   }
   if(p==='password'){
@@ -11763,22 +11767,45 @@ front.onclick=e=>{
       const [, ,w,h]=screens.parts['frame-'+type],l=address%64*4,t=(address>>6)*8;
       return x>=l&&x<l+w&&y>=t&&y<t+h;
     });
+    if(hover)return hoverMenuChoice(n);
     if(n>=0){AudioPlayer.fx(n>=34?12:11);m.index=n;enterKey(n);}
     else if(y>=48&&y<66&&x>=104&&x<152)editCode(m.symbols,Math.floor((x-104)/8));
     return;
   }
-  const rows=screens.menus[p].rows;
+  let index,column=m.column;
   if(p==='controls'){
     if(y<60||y>=176)return;
-    m.column=x<128?0:1;m.index=Math.min(6,Math.floor((y-64)/16+0.25));
+    column=x<128?0:1;index=Math.min(6,Math.floor((y-60)/16));
+  }else if(p==='continue'){
+    if(y<88||y>=152)return;
+    index=y<120?0:1;
   }else{
-    const n=choices[p].findIndex((_,j)=>p==='modes'&&j===5?false:p==='options'?
-      y>=Screens.optionY(j)-4&&y<Screens.optionY(j)+20:Math.abs(y-((p==='modes'&&j===4?184:rows[j+1].y)+8))<16);
-    if(n<0)return;
-    m.index=n;
+    const rows=screens.menus[p].rows;
+    index=choices[p].findIndex((_,j)=>{
+      if(p==='modes'&&j===5)return false;
+      if(p==='options')return y>=Screens.optionY(j)-4&&y<Screens.optionY(j)+20;
+      const rowY=p==='modes'&&j===4?184:rows[j+1].y;
+      return y>=rowY-8&&y<rowY+24;
+    });
+    if(index<0)return;
   }
+  if(hover){
+    // Keep the existing wide tap targets, but only highlight the drawn menu.
+    if(p==='options'){
+      if(x<32||x>240)return;
+    }else if(p!=='controls'){
+      const box=screens.menus[p].boxes[Math.min(index,3)],left=box.address%64*4;
+      if(x<left||x>=left+screens.parts['frame-'+box.type][2])return;
+    }
+    return hoverMenuChoice(index,column);
+  }
+  m.index=index;m.column=column;
   navigate('ok');
+}
+front.onpointermove=e=>{
+  if(e.pointerType==='mouse'&&!e.buttons)pointAtMenu(e,true);
 };
+front.onclick=e=>pointAtMenu(e,false);
 
 // Shared two-board simulation. The browser and replay tests use the same code.
 'use strict';
@@ -12913,6 +12940,9 @@ const Handheld=(()=>{
   const toggle=document.createElement('button');
   toggle.id='padToggle';toggle.type='button';toggle.hidden=true;
   toggle.setAttribute('aria-controls',panel.id);
+  toggle.onpointermove=e=>{
+    if(e.pointerType==='mouse'&&!e.buttons&&menuState.page==='modes')hoverMenuChoice(5);
+  };
   const target=document.createElement('div');
   target.id='padTarget';target.append(toggle);$('menuFrame').append(target);
   const preference='shotlab.controlsHidden';
