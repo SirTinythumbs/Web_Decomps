@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-tQBgIlBi58vKn9XfH4htBcma3+PsjdchXmGFGvwSgjU='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-/38DLKVTHe5Q0Iapy6e/nwDfsToBVjr8KrxCOSFxAoM='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -342,6 +342,11 @@ body:has(#scoreDialog:not([hidden])) :is(#navButtons,#menuNote){display:none!imp
 #soundToggle.soundBubble[aria-pressed=true] .offBall,#soundToggle.soundBubble[aria-pressed=false] .onBall{display:none}
 @media(max-height:440px),(max-width:500px){#soundToggle.soundBubble{width:40px;height:40px;left:6px;bottom:6px}}
 @media(prefers-reduced-motion:reduce){#soundToggle.soundBubble{transition:none}}
+</style>
+<style>
+#navButtons.startActions,#tinyButtons #navButtons.startActions{flex-direction:column;align-items:stretch;gap:5px;width:fit-content;margin-inline:auto}
+#navButtons.startActions #swap{width:100%}
+#tinyButtons:has(.startActions) #menuNote{display:none}
 </style>
 </head>
 <body><main>
@@ -11371,21 +11376,33 @@ function menuInfo(){
   const hint=document.createElement('kbd');hint.textContent='Enter';$('accept').append(hint);
   renderMenu();
 }
+// Keep the shared game control in its original dock when it changes roles.
+const swapHome=document.createComment('game controls');
+$('swap').before(swapHome);
+function positionQuickStart(quick,title=false){
+  const nav=$('navButtons'),button=$('swap');
+  nav.classList.toggle('startActions',title);
+  if(quick)nav.append(button);
+  else swapHome.after(button);
+}
 function showMenu(page,index=0){
   if(page==='leaderboard')menuState.parade=null;
   if(page==='handicap')Duel.setup();
   AudioPlayer.screen(page,launched,run.credits>=4);
   playing=false;buttons=pending=0;
   if(page==='password')Object.assign(menuState,{symbols:Array(6).fill(32),slot:0,error:0,tried:null,failures:0});
+  const quick=!launched&&!closing.includes(page)&&!['opponent','handicap'].includes(page);
+  positionQuickStart(quick,quick&&page==='title');
   $('swap').hidden=closing.includes(page);
   Object.assign(menuState,{page,index,tick:0,column:0});
   $('gameLayout').hidden=true;$('front').hidden=false;
-  $('swap').textContent=launched?'Resume':page==='opponent'||page==='handicap'?'VS Play':'Play now';
+  $('swap').textContent=launched?'Resume':page==='opponent'||page==='handicap'?'VS Play':'Play Now';
   $('swap').disabled=$('accept').disabled=false;
   menuInfo();
   ShotLabLeaderboard.menu(page);
 }
 function playBoard(fresh=false,trial=false){
+  positionQuickStart(false);
   const resume=launched&&!fresh;
   if(fresh||!launched){
     menuState.record=false;
