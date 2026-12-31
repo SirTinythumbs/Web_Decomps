@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-Pj56u0Rd5BC+57Hg+3GPyjoi9cgSdrxX412bZruPIAs='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-0l5KqaqdNDt8DTltlELuwtygNCOIIYdnqqcaHfiF2PA='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -12958,7 +12958,7 @@ const Handheld=(()=>{
       b.querySelector('span').textContent=word.toUpperCase();
       b.setAttribute('aria-label','Player '+(+b.closest('.seat').dataset.seat+1)+' '+letter.toUpperCase()+': '+word);
     }
-    const pair=system.children;
+    const pair=system.querySelectorAll('[data-do]');
     pair[0].title=vs||playing?'Stats and controls':'Next selection';
     pair[1].title=vs?'Pause or resume':playing?'Menu':launched?'Resume':'Confirm';
     for(const b of pair)b.setAttribute('aria-label',b.textContent+': '+b.title);
