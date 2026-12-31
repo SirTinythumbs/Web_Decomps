@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-LdGk8Oe8+Q98Pnr4iXWDKYVqjk+obiXWCOXRWd/tYfY='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-PzgtS7Nf8Jm+ARS0XVGgPjwllPftTIWI4tKZI66Oq2U='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -355,6 +355,109 @@ body:has(#scoreDialog:not([hidden])) :is(#navButtons,#menuNote){display:none!imp
 .startActions #accept{top:57.589%}
 .startActions #swap{top:68.303%}
 body:has(.startActions) :is(#menuNote,#tinyDock,#front>.row){display:none!important}
+</style>
+<style>/* Handheld controls. All surfaces are native HTML controls. */
+#handheld{
+  --unit:clamp(25px,min(8.6vw,5.9dvh),42px);
+  --key:calc(var(--unit)*1.46);
+  --print:#282d65;
+  --case:#d1d1cf;
+  width:min(100%,820px);margin:0 auto;flex:none;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:space-evenly;position:relative;
+  padding:calc(.42 * var(--unit)) min(1.5%,12px) calc(.49 * var(--unit));
+  background:linear-gradient(170deg,#e4e3de 0%,var(--case) 64%,#c1c2c2);
+  box-shadow:inset 0 2px #fff9,inset 0 -3px #929294,inset -2px -5px 5px #6665;
+  border-radius:4px 4px clamp(28px,7vw,68px) 12px;
+  color:var(--print);font:900 11px/1.1 Arial,sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+#handheld *{box-sizing:border-box}
+#handheld button{
+  appearance:none;touch-action:none;outline-offset:3px;position:relative;
+  min-height:0;padding:0;margin:0;border:0;background:none;border-radius:0;
+  font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;
+}
+#handheld button:focus-visible{outline:3px solid #1f67bf;z-index:4}
+#handheld button:hover{filter:brightness(1.11)}
+#handheld .seat{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:calc(var(--unit)*16);padding-inline:3%;position:relative}
+#handheld .cross{
+  display:grid;grid-template:repeat(3,var(--unit))/repeat(3,var(--unit));
+  position:relative;isolation:isolate;
+  filter:drop-shadow(0 3px 0 #08090c) drop-shadow(0 2px 2px #0006);
+}
+#handheld .cross button,#handheld .hub{background:#27282c;display:grid;place-items:center}
+#handheld .hub{grid-area:2/2;background:radial-gradient(circle,#15161a 10%,#34353a 42%,#222328 46%,#27282c 53%)}
+#handheld .cross button{color:#08090d;font-size:calc(.42 * var(--unit));text-shadow:0 1px #ffffff55;box-shadow:inset 0 2px 1px #ffffff30}
+#handheld .cross [data-do=up]{grid-area:1/2;border-radius:5px 5px 0 0}
+#handheld .cross [data-do=down]{grid-area:3/2;border-radius:0 0 5px 5px;box-shadow:none}
+#handheld .cross [data-do=left]{grid-area:2/1;border-radius:5px 0 0 5px}
+#handheld .cross [data-do=right]{grid-area:2/3;border-radius:0 5px 5px 0}
+#handheld .cross button:is(.pressed,:active){background:#16171a;color:#878895}
+#handheld .pairKeys{display:flex;gap:calc(.34 * var(--unit));transform:rotate(-24deg);padding:calc(.18 * var(--unit));border-radius:100px;background:linear-gradient(#a7a6a8,#c7c6c8);box-shadow:inset 0 2px 3px #3939464a,0 2px 1px #fff9;margin:0 0 calc(.32 * var(--unit))}
+#handheld .pairKeys button{width:var(--key);height:var(--key);background:linear-gradient(155deg,#c51a62,#98043d 75%);border-radius:50%;box-shadow:inset 1px 2px 2px #fa7199,inset -1px -1px 1px #70042e,0 3px #590225,0 5px 5px #23152377;color:#ffedf6;font:bold calc(.7 * var(--unit))/1 Arial,sans-serif;text-shadow:0 1px 2px #590225}
+#handheld .pairKeys b{display:block;transform:rotate(24deg)}
+#handheld .pairKeys button:is(.pressed,:active){transform:translateY(2px);box-shadow:inset 0 2px 5px #5b0526,0 1px #64052a}
+#handheld .functions{display:flex;gap:calc(.28 * var(--unit));align-self:flex-end;margin-bottom:calc(.16 * var(--unit))}
+#handheld .functions button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:calc(1.62 * var(--unit));height:calc(1.55 * var(--unit));font-size:clamp(8px,calc(.315 * var(--unit)),12px);letter-spacing:.06em}
+#handheld .functions button:before{content:'';width:83%;height:calc(.37 * var(--unit));border-radius:30px;background:linear-gradient(#8e8e95,#606169);box-shadow:0 2px 1px #34343c,0 3px 3px #0006,0 0 0 3px #0001;transform:rotate(-20deg);margin-bottom:calc(.46 * var(--unit))}
+#handheld .functions button:is(:active,.pressed):before{transform:translateY(2px) rotate(-20deg);box-shadow:inset 0 2px 2px #0005}
+#handheld .legend{position:absolute;top:calc(100% + .34 * var(--unit));left:50%;transform:translateX(-50%);font:bold clamp(8px,calc(.32 * var(--unit)),12px)/1 Arial,sans-serif;color:var(--print);letter-spacing:.065em;text-shadow:none;white-space:nowrap}
+#handheld .seatTag{display:none}
+#handheld.dual{--unit:clamp(22px,min(4.8vw,5.8dvh),36px);gap:2%;padding-bottom:calc(.6 * var(--unit))}
+#handheld.dual .seat{padding-inline:2%;flex:1}
+#handheld.dual .seatTag{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%)}
+#handheld.dual .functions{align-self:center}
+@media(max-width:620px){
+  #handheld.dual{padding-top:9px;padding-bottom:44px}
+  #handheld.dual .functions{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);margin:0;gap:10px}
+  #handheld.dual .functions button{width:48px;height:32px}
+  #handheld.dual .seatTag{top:auto;bottom:-23px;left:calc(50% - var(--unit)*1.68)}
+  #handheld.dual .seat{padding-inline:0;justify-content:space-around}
+  #handheld.dual .legend{font-size:8px}
+}
+@media(max-height:400px){
+ #handheld{--unit:clamp(21px,6.9dvh,26px);padding-block:7px 12px}
+}
+.tinycade #tinyButtons{display:none}
+.tinycade #tinyDock{background:#000;max-height:32dvh}
+.tinycade #tinyViewport{width:100%}
+.tinycade #tinyStats{color:#f3f5ff;color-scheme:dark;font-size:14px;border-radius:12px}
+#padTools{display:grid;gap:10px;margin-top:12px}
+#padTools #slider{width:100%;margin:0}
+#padTools .actions{display:flex;gap:6px;margin:0}
+#padTools .actions button{flex:1;padding:6px}
+#padTools #scoreBar{display:flex;justify-content:space-between}
+#tinyStats #padClose{float:right;min-height:28px;padding:4px 9px;margin-bottom:8px}
+#tinyStats::backdrop{background:#0008}
+.tinycade:has(#gameLayout[hidden]) #padTools{display:none}
+.tinycade body main{align-items:center;background:#090b10}
+.tinycade #tinyDock{width:100%}
+.tinycade #tinyViewport{background:#030311}
+html:not(.tinycade) #handheld{margin-block:10px}
+html:not(.tinycade) #gameLayout:not([hidden]){grid-template-columns:minmax(0,1fr)}
+html:not(.tinycade) #gameLayout .controls{order:3}
+html:not(.tinycade) #gameLayout #handheld{order:2}
+html:not(.tinycade) #handheld{align-self:center}
+#handheld.dual .seat{min-width:0}
+#handheld .cross button:focus-visible{outline-offset:-3px}
+#tinyStats .row{gap:6px}
+#tinyStats #padClose{margin-left:8px}
+#tinyStats .progress{clear:both}
+@media(max-width:355px){
+ #handheld:not(.dual){--unit:clamp(21px,7.8vw,27px)}
+ #handheld.dual{--unit:clamp(18px,6.4vw,22px)}
+}
+@media(max-height:360px){
+ #handheld.dual .seatTag{bottom:-18px}
+ #handheld.dual .functions{bottom:4px}
+}
+
+@media(max-width:620px){
+  #handheld.dual .seatTag{left:21%;bottom:-30px}
+  #handheld.dual .seat[data-seat="1"] .seatTag{left:76%}
+}
+#tinyStats{overflow:auto;overscroll-behavior:contain}
+#tinyStats #padTools .actions button{min-width:0}
 </style>
 </head>
 <body><main>
@@ -10449,7 +10552,7 @@ function mountTinyCade(){
   root.classList.add('tinycade')
   const params=new URLSearchParams(location.search)
   root.dataset.theme=params.get('theme')==='dark'?'dark':'light'
-  window.addEventListener('message',event=>{
+  if(tinyCadeFrame)window.addEventListener('message',event=>{
     if(event.source===parent && event.origin===params.get('tinycade') && event.data?.type==='tinycade:theme')
       root.dataset.theme=event.data.dark?'dark':'light'
   })
@@ -10477,7 +10580,7 @@ function mountTinyCade(){
   new ResizeObserver(applyRatio).observe(viewport)
   return viewport
 }
-const tinyViewport=tinyCadeFrame?mountTinyCade():null;
+const tinyViewport=mountTinyCade();
 menuState.ratioMode=0;
 if(!tinyCadeFrame)try{
   const saved=ratioModes.indexOf(localStorage.getItem(ratioKey));
@@ -10861,7 +10964,7 @@ function tick() {
     return;
   }
   if(intro){
-    if(!buttons&&!pending){
+    if(!buttons&&!pending&&!Handheld.held[0]){
       intro--;
       if(intro===120||!intro){AudioPlayer.fx(intro?15:16);draw();}
       return;
@@ -10874,7 +10977,7 @@ function tick() {
   if(timer.warnings.includes(idleFrames))AudioPlayer.fx(18);
   if(game.frames<999*60&&++game.frames%60===0)clock();
   const before=aim.angle;
-  aim=Shot.aimStep(aim,buttons|pending);pending=0;
+  aim=Shot.aimStep(aim,buttons|pending|Handheld.held[0]);pending=0;
   if(aim.angle!==64)game.lastAngle=aim.angle;
   if(aim.angle!==before)preview();
   else if(timer.changes.some(([frame])=>frame===idleFrames)||
@@ -10883,6 +10986,7 @@ function tick() {
 }
 let last=performance.now(),leftover=0;
 function loop(time) {
+  Handheld.update();
   leftover+=Math.min(100,time-last);last=time;
   while(leftover>=1000/60){tick();leftover-=1000/60;}
   requestAnimationFrame(loop);
@@ -12035,7 +12139,7 @@ const Duel=(()=>{
   }
   function input(){
     const masks=pulse.slice();pulse.fill(0);
-    for(let i=0;i<2;i++)masks[i]|=controllers[i];
+    for(let i=0;i<2;i++)masks[i]|=controllers[i]|Handheld.held[i];
     for(const code of keys){const [i,v]=binding(code);masks[i]|=v;}
     for(const [i,v] of touch.values())masks[i]|=v;
     for(let i=0;i<2;i++){if(masks[i]&128&&!(pads[i]&128))battle.sides[i].aim.held&=~128;pads[i]=masks[i];}
@@ -12152,6 +12256,11 @@ const Duel=(()=>{
     if(battle.result)result();
   }
   return {get active(){return !!battle;},get match(){return battle;},get paused(){return paused;},
+    pad(i,action,mask){
+      if(!battle||paused||battle.result||battle.sides[i].cpu)return;
+      if(action==='b')V.setAngle(battle.sides[i],64);
+      else pulse[i]|=action==='a'?128:mask===512?32:mask===256?16:mask;
+    },
     setup,portraits,handicap,begin,tick,key,togglePause,leave,proceed};
 })();
 
@@ -12718,6 +12827,141 @@ function draw(){
     }
   }
 }
+// Touch controls use the same game state and masks as keyboard play.
+const Handheld=(()=>{
+  const panel=document.createElement('div');
+  panel.id='handheld';
+  panel.setAttribute('role','group');
+  panel.setAttribute('aria-label','Game controls');
+  const buttons=[],pressed=new Map(),held=[0,0];
+  const masks={left:512,right:256,up:2048,down:1024};
+  const tools=$('tinyStats');
+  const stats=tools||document.querySelector('#gameLayout .controls');
+  if(tools){
+    const close=document.createElement('button');
+    close.type='button';close.id='padClose';close.textContent='Close';
+    close.onclick=()=>tools.hidePopover();tools.prepend(close);
+    const extra=document.createElement('div');
+    extra.id='padTools';
+    extra.append(...$('tinyAim').children);tools.append(extra);
+    document.querySelector('main').append(panel);
+  }else $('gameLayout').after(panel);
+  const system=document.createElement('div');
+  system.className='functions';
+  system.innerHTML='<button type="button" data-do="select">SELECT</button><button type="button" data-do="start">START</button>';
+  for(let i=0;i<2;i++){
+    const seat=document.createElement('div');
+    seat.className='seat';seat.dataset.seat=i;
+    seat.innerHTML='<span class="seatTag">'+(i+1)+'P</span>'+
+      '<div class="cross"><span class="hub"></span>'+
+      ['up','left','right','down'].map((key,n)=>'<button type="button" data-do="'+key+'" aria-label="Player '+(i+1)+' '+key+'">'+['▲','◀','▶','▼'][n]+'</button>').join('')+'</div>'+
+      '<div class="pairKeys"><button type="button" data-do="b"><b>B</b><span class="legend"></span></button><button type="button" data-do="a"><b>A</b><span class="legend"></span></button></div>';
+    panel.append(seat);
+    if(!i)seat.querySelector('.cross').after(system);
+    buttons.push(seat);
+  }
+  let previous='';
+  function update(){
+    const vs=Duel.active,dual=vs&&!Duel.match.cpu,entry=!$('scoreEntry').hidden;
+    const state=vs?(Duel.paused||Duel.match.result?'vsEnd':'play'):playing?(game.phase==='ready'?'play':'end'):entry?'entry':menuState.page;
+    const key=state+dual+launched+!!ShotLabLeaderboard.board.browse;
+    if(previous===key)return;
+    previous=key;
+    if(tools&&!vs&&!playing&&tools.matches(':popover-open'))tools.hidePopover();
+    if(!tools){
+      if(playing)document.querySelector('#gameLayout .stage').after(panel);
+      else $(vs?'vsView':'front').after(panel);
+    }
+    releaseAll();
+    panel.classList.toggle('dual',dual);
+    buttons[1].hidden=!dual;
+    if(dual)buttons[0].after(system);else buttons[0].querySelector('.cross').after(system);
+    const actions=state==='play'?['Center','Fire']:state==='entry'?['Skip','Save']:
+      state==='vsEnd'?['Exit','Next']:state==='end'?['Menu','Next']:
+      state==='title'?['Switch','Choose']:state==='leaderboard'&&ShotLabLeaderboard.board.browse?['Menu','Search']:['Back','Select'];
+    for(const b of panel.querySelectorAll('.pairKeys button')){
+      const letter=b.dataset.do,word=actions[letter==='a'?1:0];
+      b.querySelector('span').textContent=word.toUpperCase();
+      b.setAttribute('aria-label','Player '+(+b.closest('.seat').dataset.seat+1)+' '+letter.toUpperCase()+': '+word);
+    }
+    const pair=system.children;
+    pair[0].title=vs||playing?'Stats and controls':'Next selection';
+    pair[1].title=vs?'Pause or resume':playing?'Menu':launched?'Resume':'Confirm';
+    for(const b of pair)b.setAttribute('aria-label',b.textContent+': '+b.title);
+  }
+  function fireKey(action,seat){
+    if(!game)return;
+    const direction=masks[action];
+    if(action==='select'&&(playing||Duel.active)){
+      if(tools)tools.togglePopover();
+      else (Duel.active?$('vsHUD'):stats).scrollIntoView({block:'nearest'});
+      return;
+    }
+    if(Duel.active){
+      if(action==='start')return Duel.togglePause();
+      if(Duel.paused||Duel.match.result){
+        if(action==='a')Duel.proceed();
+        if(action==='b')Duel.leave();
+        return;
+      }
+      Duel.pad(seat,action,direction);return;
+    }
+    if(playing){
+      if(action==='start')return $('swap').click();
+      if(game.phase!=='ready'){
+        if(action==='a')settleRound();
+        if(action==='b')showMenu('modes');
+        return;
+      }
+      if(action==='a')fire();
+      else if(action==='b')setAim(64);
+      else if(direction&&!motion)pending|=action==='left'?32:action==='right'?16:direction;
+      return;
+    }
+    if(!$('scoreEntry').hidden){
+      if(action==='b')$('accept').click();
+      else if(action==='a'||action==='start')$('postScore').click();
+      else $('playerAlias').focus({preventScroll:true});
+      return;
+    }
+    if(menuState.page==='leaderboard'&&ShotLabLeaderboard.board.browse){
+      if(action==='a'||action==='select')$('lbQuery').focus({preventScroll:true});
+      else navigate(action==='b'||action==='start'?'back':action);
+      return;
+    }
+    if(action==='start'&&launched&&!closing.includes(menuState.page))return playBoard();
+    if(menuState.page==='title'&&action==='b')return navigate('down');
+    if(menuState.page==='handicap'&&['up','down'].includes(action))return Duel.handicap(0,action==='up'?1:-1);
+    navigate(action==='a'||action==='start'?'ok':action==='b'?'back':action==='select'?'down':action);
+  }
+  function recalc(){
+    held.fill(0);
+    for(const {seat,mask} of pressed.values())held[seat]|=mask;
+  }
+  function release(id){
+    const rec=pressed.get(id);if(!rec)return;
+    pressed.delete(id);rec.button.classList.remove('pressed');recalc();
+  }
+  function releaseAll(){for(const id of pressed.keys())release(id);}
+  for(const button of panel.querySelectorAll('button')){
+    const command=button.dataset.do;
+    const seat=Number(button.closest('.seat')?.dataset.seat||0);
+    button.onpointerdown=e=>{
+      if(e.button!==0||command==='select')return;
+      e.preventDefault();button.setPointerCapture(e.pointerId);
+      button.classList.add('pressed');
+      pressed.set(e.pointerId,{button,seat,mask:masks[command]||0});recalc();
+      fireKey(command,seat);
+    };
+    button.onpointerup=button.onpointercancel=button.onlostpointercapture=e=>release(e.pointerId);
+    button.onclick=e=>{if(!e.detail||command==='select')fireKey(command,seat);};
+    button.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();};
+  }
+  window.addEventListener('blur',releaseAll);
+  document.addEventListener('visibilitychange',releaseAll);
+  return {update,held};
+})();
+
 async function start(){
   await Promise.all(Object.entries(artwork.files).map(async ([name,url])=>{
     const img=new Image();img.src=url;await img.decode();sheets[name]=img;
@@ -12778,7 +13022,7 @@ async function start(){
   descriptions['score-messages']='Round, ready, clear and special bonus artwork. Empty spaces hold the dynamic digits.';
   descriptions['title-screen']='The title composition with the first character poses and the start prompt visible.';
   descriptions['title-characters']='Six poses assembled from the original object placement lists.';
-  options();chooseBoard(2,Campaign.fresh());showMenu('title');
+  options();chooseBoard(2,Campaign.fresh());showMenu('title');Handheld.update();
   requestAnimationFrame(loop);
 }
 start().catch(err=>{
