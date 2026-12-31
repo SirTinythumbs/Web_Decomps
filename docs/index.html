@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-ge6Emg4D0jkuWBnp6e3cNbzIHxC3VDiBQjWy9ovwhTY='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-bZGXEbeVeLCd+8siR/j6cpzhLpgPHxp7Zfa9tjey7XA='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -12213,6 +12213,7 @@ const ShotLabLeaderboard=(()=>{
     current={token,score:run.score,round:run.round,rounds:run.trail||[]};
     // Keep the controls hidden until the shared best is known.
     const item=current;
+    let previousName='';
     item.busy=true;accept.disabled=true;
     try{
       const data=await read();
@@ -12222,6 +12223,7 @@ const ShotLabLeaderboard=(()=>{
         item.busy=false;accept.disabled=false;
         open(data);return;
       }
+      if(validPlayerName(best?.name))previousName=best.name;
     }catch{
       // Allow a retry or skip on a network outage. The server also checks the best.
     }
@@ -12231,10 +12233,11 @@ const ShotLabLeaderboard=(()=>{
     form.querySelector('.lbInputs').append(accept);
     el('entryPassword').append(pass);
     hint.textContent=help;form.hidden=false;
-    field.value='';field.disabled=false;field.removeAttribute('aria-invalid');
+    field.value=previousName;field.disabled=false;field.removeAttribute('aria-invalid');
     send.disabled=false;send.textContent='Save score';
     accept.textContent='Skip';
     field.focus({preventScroll:true});
+    if(previousName)field.select();
     form.scrollTop=0;
     renderMenu();
   }
