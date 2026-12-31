@@ -103,6 +103,9 @@ img { image-rendering: pixelated }
 .caption, .views button { display: grid; place-items: center }
 .caption { color: var(--fg); font: bold 17px Tahoma, sans-serif; width: 26px; height: 25px }
 .caption:focus-visible { outline-width: 1px }
+.caption svg { width: 18px; height: 18px }
+.titlebar .about-icon { width: 26px; height: 26px }
+.caption.close svg { filter: drop-shadow(1px 0 currentColor) }
 .restore, .maximized .maximize { display: none }
 .maximized .restore { display: block }
 .pane {
@@ -307,5 +310,5 @@ kbd { padding: 3px 8px; font: bold 13px monospace; background: var(--bg); box-sh
   .keys { padding-inline: 4px; font-size: 13px }
 }
 @media (max-width: 350px) {
-  .statusbar a img { display: none }
+  .statusbar a svg { display: none }
 }

@@ -25,32 +25,23 @@
     <header class="titlebar">
       <img src="assets/tiny.svg" width="26" height="26" alt="">
       <h1>Decompilog</h1>
-      <button class="caption" data-dialog="about" aria-haspopup="dialog" title="About Decompilog" aria-label="About Decompilog">?</button>
+      <button class="caption" data-dialog="about" aria-haspopup="dialog" title="About Decompilog" aria-label="About Decompilog"><svg aria-hidden="true"><use href="assets/icons.svg#CircleHelp"/></svg></button>
       <button class="caption" id="maximize" aria-label="Maximize" title="Maximize">
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path class="maximize" d="M1 1h14v14H1zM3 5v8h10V5z" fill-rule="evenodd"/>
-          <path class="restore" d="M4 1h11v11h-3v3H1V4h3zM6 4h6v6h1V4zM3 8v5h7V8z" fill-rule="evenodd"/>
-        </svg>
+        <svg class="maximize" aria-hidden="true"><use href="assets/icons.svg#Maximize"/></svg>
+        <svg class="restore" aria-hidden="true"><use href="assets/icons.svg#Restore"/></svg>
       </button>
     </header>
 
     <section class="pane" aria-labelledby="projects">
       <div class="toolbar">
-        <svg width="32" height="28" viewBox="0 0 32 28" aria-hidden="true">
-          <path fill="#292833" d="M1 4h2V2h10v2h2v2h12v2h2v4h3v4h-1v4h-1v4h-1v2H1z"/>
-          <path fill="#ffbb32" d="M3 4h10v2h2v2h12v4H7v2H5v4H3z"/>
-          <path fill="#fff3ac" d="M3 4h9v2H5v9H3zm12 4h12v2H15z"/>
-          <path fill="#ffe477" d="M7 14h23v2h-1v4h-1v4H5v-4h1v-4h1z"/>
-          <path fill="#fffcdc" d="M7 14h23v2H7z"/>
-          <path fill="#e78b24" d="M5 22h23v2H5z"/>
-        </svg>
+        <svg aria-hidden="true"><use href="assets/icons.svg#Library"/></svg>
         <h2 id="projects">Projects</h2>
         <div class="views" role="group" aria-label="Project layout">
           <button data-view="tiles" aria-pressed="true" title="Tile view" aria-label="Tile view">
-            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7v7H1zm9 0h7v7h-7zM1 10h7v7H1zm9 0h7v7h-7z"/></svg>
+            <svg aria-hidden="true"><use href="assets/icons.svg#LayoutGrid"/></svg>
           </button>
           <button data-view="list" aria-pressed="false" title="List view" aria-label="List view">
-            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 2h3v3H1zm5 0h11v3H6zM1 8h3v3H1zm5 0h11v3H6zM1 14h3v3H1zm5 0h11v3H6z"/></svg>
+            <svg aria-hidden="true"><use href="assets/icons.svg#List"/></svg>
           </button>
         </div>
       </div>
@@ -76,7 +67,7 @@
               SNES <span>•</span> Puzzle <span>•</span> 1–2 players
             </span>
             <span class="details">View details
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2h2v2h2v2h2v1h2v2h-2v1h-2v2h-2v2H8v-2h2v-2h2V9H0V7h12V6h-2V4H8z"/></svg>
+              <svg aria-hidden="true"><use href="assets/icons.svg#ArrowRight"/></svg>
             </span>
           </span>
         </button>
@@ -85,16 +76,12 @@
     <footer class="statusbar">
       <span id="count">1 project</span>
       <button id="theme" aria-label="Dark mode" aria-pressed="false" title="Use dark mode">
-        <svg class="moon" viewBox="0 0 18 18" aria-hidden="true">
-          <path d="M6 1h4v2H8v6h2v2h6v2h-2v2h-2v1H6v-1H4v-2H2v-2H1V6h1V4h2V2h2zM13 2h1v2h2v1h-2v2h-1V5h-2V4h2z"/>
-        </svg>
-        <svg class="sun" viewBox="0 0 18 18" aria-hidden="true">
-          <path d="M8 0h2v3H8zM8 15h2v3H8zM0 8h3v2H0zM15 8h3v2h-3zM2 2h2v2H2zM14 2h2v2h-2zM2 14h2v2H2zM14 14h2v2h-2zM7 4h4v1h2v2h1v4h-1v2h-2v1H7v-1H5v-2H4V7h1V5h2z"/>
-        </svg>
+        <svg class="moon" aria-hidden="true"><use href="assets/icons.svg#Moon"/></svg>
+        <svg class="sun" aria-hidden="true"><use href="assets/icons.svg#Sun"/></svg>
       </button>
-      <a href="https://tinythumbs.blog/"><img src="assets/tiny.svg" width="19" height="19" alt="">tinythumbs.blog</a>
+      <a href="https://tinythumbs.blog/"><svg aria-hidden="true"><use href="assets/icons.svg#Globe"/></svg>tinythumbs.blog</a>
       <a href="https://github.com/SirTinythumbs/Web_Decomps">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v-3h-1v-1h2V9h1V5h-1V3h-1v1H5V3H4v2H3v4h1v1h2v1H5v1H4v-1H3v1h1v1h1v1H3v-1H2v-2H1V5h1V3h1V2h2zM6 11h4v4H6z"/></svg>
+        <svg aria-hidden="true"><use href="assets/icons.svg#ArrowUpRight"/></svg>
         GitHub
       </a>
     </footer>
@@ -105,7 +92,7 @@
       <img src="assets/gamepad.svg" width="25" height="25" alt="">
       <strong>Project details</strong>
       <button class="caption close" aria-label="Close" title="Close">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h3v2h2v2h2V4h2V2h3v3h-2v2h-2v2h2v2h2v3h-3v-2H9v-2H7v2H5v2H2v-3h2V9h2V7H4V5H2z"/></svg>
+        <svg aria-hidden="true"><use href="assets/icons.svg#Close"/></svg>
       </button>
     </header>
     <div class="pane game">
@@ -122,7 +109,7 @@
         <span><kbd>Esc</kbd> Menu</span>
       </div>
       <a href="bust-a-move.html" class="launch" autofocus>
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1h2v1h2v1h2v1h2v1h2v1h2v1h2v2h-2v1h-2v1h-2v1H8v1H6v1H4v1H2z"/></svg>
+        <svg aria-hidden="true"><use href="assets/icons.svg#Play"/></svg>
         Launch Game
       </a>
     </div>
@@ -130,10 +117,10 @@
 
   <dialog class="window" id="about" aria-labelledby="about-title" closedby="any">
     <header class="titlebar">
-      <img src="assets/tiny.svg" width="26" height="26" alt="">
+      <svg class="about-icon" aria-hidden="true"><use href="assets/icons.svg#Info"/></svg>
       <strong id="about-title">About Decompilog</strong>
       <button class="caption close" aria-label="Close" title="Close">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h3v2h2v2h2V4h2V2h3v3h-2v2h-2v2h2v2h2v3h-3v-2H9v-2H7v2H5v2H2v-3h2V9h2V7H4V5H2z"/></svg>
+        <svg aria-hidden="true"><use href="assets/icons.svg#Close"/></svg>
       </button>
     </header>
     <div class="pane">
