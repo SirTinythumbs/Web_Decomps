@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-U13PNybqGsJkTkAo+BmUHuuxTPm36Kd4/Mhux/ksYuE='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-prM8dFpxSyOnVxKywlrZYAmeEDPVN5daMHgjg1I1mbY='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -130,7 +130,16 @@ footer{text-align:center;margin-top:13px}.drag main{outline:2px dashed var(--tea
 @media(max-width:370px){.duelist canvas{width:29px;height:29px}.duelist b{font-size:12px}#vsTop{gap:3px}#vsTop,#vsTop .small,.roundrow{font-size:10px}#vsTop .small{letter-spacing:.3px}#vsTop label{gap:2px}#vsRecord{font-size:15px}#vsCpuLine{font-size:10px}}
 /* The frame controls the available space. All layers use one scale per game pixel. */
 .screenFrame,#vsPlay{position:relative;overflow:hidden;aspect-ratio:var(--screen-ratio);isolation:isolate}
-#boardFrame:not(.close){--screen-ratio:var(--board-ratio)}
+#boardFrame:not(.close),#menuFrame{--screen-ratio:var(--board-ratio)}
+#menuFrame.screenFrame :is(#frontScreen,#scoreEntry,#scoreDialog),#menuFrame.screenFrame #navButtons.startActions{
+  top:50%;transform:translate(-50%,-50%);height:var(--menu-height,100%)
+}
+#menuFrame canvas.scenery{
+  top:50%;transform:translate(-50%,-50%);height:calc(var(--menu-height,100%) * 512 / 224)
+}
+#menuFrame #padTarget{top:auto;height:var(--menu-height,100%)}
+#padTarget canvas{position:absolute;bottom:0;right:0;height:19.643%;width:auto;image-rendering:pixelated}
+#menuFrame #padToggle{width:max(40px,calc(100% * 32 / var(--menu-span,256)))} 
 #boardFrame.close{aspect-ratio:calc(var(--screen-ratio) * 144 / 256)}
 .screenFrame>canvas,#vsPlay>canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);width:auto;height:100%;max-width:none;display:block;image-rendering:pixelated}
 .scenery{pointer-events:none}
@@ -10715,7 +10724,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     return Math.max(available,main.clientWidth-34);
   };
   const dynamic=()=>clamp(innerWidth/Math.max(1,innerHeight),256/224,16/9);
-  const minimum=f=>f.id==='boardFrame'&&!f.classList.contains('close')?fieldRatio:256/224;
+  const minimum=f=>f.id==='menuFrame'||(f.id==='boardFrame'&&!f.classList.contains('close'))?fieldRatio:256/224;
   const ratio=f=>Math.max(minimum(f),[size?.shape||dynamic(),4/3,16/9][menuState.ratioMode]);
   function showSize(){
     const f=active();
@@ -11380,7 +11389,24 @@ function drawNameEntry(){
   menuState.symbols.forEach((n,i)=>stamp('key-'+n,104+8*i,186));
 }
 
+// Fit the whole menu artwork, including the widest selection frame and cursor.
+const menuWidths={title:208,modes:216,pause:216,start:216,opponent:216,
+  continue:160,password:200,options:256,controls:248,gameover:240,results:232,advice:232};
+const padArt=document.createElement('canvas');
+padArt.width=64;padArt.height=44;padArt.setAttribute('aria-hidden','true');
+const padInk=padArt.getContext('2d');
+let lastMenuPage;
+function fitMenu(){
+  const frame=$('menuFrame'),box=frame.getBoundingClientRect();
+  if(!box.height)return;
+  lastMenuPage=menuState.page;
+  const span=Math.min(256,Math.max(menuWidths[lastMenuPage]||256,224*box.width/box.height));
+  frame.style.setProperty('--menu-span',span);
+  frame.style.setProperty('--menu-height',Math.min(100,22400*box.width/(box.height*span))+'%');
+}
+new ResizeObserver(fitMenu).observe($('menuFrame'));
 function renderMenu(){
+  if(lastMenuPage!==menuState.page)fitMenu();
   menuBackground();
   face.imageSmoothingEnabled=false;
   if(menuState.page==='leaderboard')return drawScorePage();
@@ -11388,7 +11414,13 @@ function renderMenu(){
   if(menuState.page==='ending'){
     face.fillStyle='#080819';face.fillRect(0,0,256,224);
   }
+  padInk.clearRect(0,0,64,44);
   Screens.compose(screens,menuState,(key,x,y)=>{
+    if(menuState.index===padChoice[menuState.page]&&key.startsWith('cursor-')){
+      const rect=screens.parts[key];
+      padInk.drawImage(sheets['screen-parts'],...rect,4,1,rect[2],rect[3]);
+      return;
+    }
     if(menuState.page==='title'){
       if(key==='push-start')return;
       if(key==='title-logo'){
@@ -11425,9 +11457,9 @@ function renderMenu(){
   if(menuState.page==='modes')menuLetters().label('LEADERBOARD',84,184);
   if(menuState.page==='title'||padChoice[menuState.page]!==undefined){
     const up=$('handheld').hidden;
-    face.fillStyle=menuState.index===padChoice[menuState.page]?'#ffe746':'#fff';
+    padInk.fillStyle=menuState.index===padChoice[menuState.page]?'#ffe746':'#fff';
     for(let row=0;row<5;row++){
-      face.fillRect(231+2*row,203+(up?4-row:row)*2,18-4*row,2);
+      padInk.fillRect(39+2*row,23+(up?4-row:row)*2,18-4*row,2);
     }
   }
   if(menuState.page==='handicap')Duel.portraits(face);
@@ -12728,7 +12760,8 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 // adds up to 72 pixels of scenery per side, enough for a 16:9 frame.
 function sceneryFor(canvas){
   const layer=document.createElement('canvas');
-  layer.width=400;layer.height=224;
+  const menu=canvas.id==='frontScreen';
+  layer.width=400;layer.height=menu?512:224;
   layer.className='scenery';layer.setAttribute('aria-hidden','true');
   canvas.before(layer);
   const c=layer.getContext('2d');
@@ -12737,7 +12770,7 @@ function sceneryFor(canvas){
   return (key,paint)=>{
     if(key===cached)return;
     cached=key;
-    c.clearRect(0,0,400,224);
+    c.clearRect(0,0,400,layer.height);
     paint(c);
   };
 }
@@ -12749,13 +12782,14 @@ function menuBackground(){
     menuScenery('stars-'+offset,c=>{
       const stars=screens.parts['stars-'+((offset>>4)&1)];
       for(let x=72-offset-256;x<400;x+=256)
-        for(let y=offset-256;y<224;y+=256)c.drawImage(sheets['screen-parts'],...stars,x,y,256,256);
+        for(let y=offset+144-512;y<512;y+=256)c.drawImage(sheets['screen-parts'],...stars,x,y,256,256);
     });
   }else if(page==='ending'){
-    menuScenery(page,c=>{c.fillStyle='#080819';c.fillRect(0,0,400,224);});
+    menuScenery(page,c=>{c.fillStyle='#080819';c.fillRect(0,0,400,512);});
   }else menuScenery('pattern',c=>{
     const rect=screens.parts['menu-pattern'];
-    for(const x of [-184,72,328])c.drawImage(sheets['screen-parts'],...rect,x,0,256,224);
+    for(const x of [-184,72,328])for(const y of [-80,144,368])
+      c.drawImage(sheets['screen-parts'],...rect,x,y,256,224);
   });
 }
 function stageBackground(name,zoom=false){
@@ -13002,7 +13036,7 @@ const Handheld=(()=>{
     }
   };
   const target=document.createElement('div');
-  target.id='padTarget';target.append(toggle);$('menuFrame').append(target);
+  target.id='padTarget';target.append(padArt,toggle);$('menuFrame').append(target);
   const preference='shotlab.controlsHidden';
   function setHidden(hidden){
     panel.hidden=hidden;
@@ -13202,7 +13236,7 @@ const Handheld=(()=>{
     if(!viewport)return value;
     // At this height the letterbox gap below a width-limited game disappears.
     const ratio=menuState.ratioMode?bounds.width/bounds.height:
-      frame.id==='boardFrame'&&!frame.classList.contains('close')?fieldRatio:256/224;
+      frame.id==='menuFrame'||(frame.id==='boardFrame'&&!frame.classList.contains('close'))?fieldRatio:256/224;
     const flush=panel.offsetHeight+viewport.clientHeight-viewport.clientWidth/ratio;
     return Math.abs(value-flush)<=12?flush:value;
   }
