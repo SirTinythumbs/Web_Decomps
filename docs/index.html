@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-T82HiLDuL9ukfmDaX72V96ko8fE3eN9QcZO2dAmui6c='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-Pj56u0Rd5BC+57Hg+3GPyjoi9cgSdrxX412bZruPIAs='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -363,14 +363,35 @@ body:has(.startActions) :is(#menuNote,#tinyDock,#front>.row){display:none!import
   background:transparent;color:white;font:700 clamp(21px,3vmin,30px)/1 Arial,sans-serif;
   text-shadow:0 2px 2px #000,0 0 4px #000;outline-offset:-4px
 }
-#padToggle.side{bottom:50%;transform:translateY(50%)}
+#padTarget{position:absolute;inset:0;margin:auto;height:100%;width:auto;max-width:100%;aspect-ratio:256/224;pointer-events:none;z-index:5}
+#padTarget #padToggle{pointer-events:auto;bottom:0;right:0;width:max(12.5%,40px);height:max(14.286%,40px);opacity:0}
+#padTarget:focus-within #padToggle:focus-visible{opacity:1;color:transparent;text-shadow:none}
+#handheld .grip{position:absolute;top:14%;height:66%;width:20px;cursor:ew-resize;touch-action:none;z-index:3}
+#handheld .grip[data-edge=left]{left:0}
+#handheld .grip[data-edge=right]{right:0}
+#handheld .grip::after{content:'';position:absolute;inset:10% 8px;border-radius:4px;background:#81818a;box-shadow:1px 1px #fff9,inset 1px 1px #5556}
+#handheld .grip:is(:hover,:focus-visible,:active)::after{background:#383961}
+#handheld #soundToggle.soundBubble{
+  position:absolute;left:50%;bottom:calc(100% + .12 * var(--unit));transform:translateX(-50%);
+  width:calc(1.55 * var(--unit));height:calc(.86 * var(--unit));min-height:23px;
+  background:linear-gradient(#98989e,#65656e);box-shadow:0 2px 1px #34343c,inset 0 1px #fff6;
+  border-radius:24px;opacity:1;transition:none
+}
+#handheld #soundToggle canvas{display:none}
+#handheld #soundToggle svg{height:78%;width:auto;filter:none}
+#handheld:not(.dual) .functions{position:absolute;left:50%;transform:translateX(-50%);bottom:0}
+#handheld.dual .functions{position:relative;align-self:flex-end}
+@media(max-width:620px){
+  #handheld.dual .functions{position:absolute}
+  #handheld.dual #soundToggle.soundBubble{bottom:100%}
+}
 #padToggle:is(:hover,:focus-visible){color:#ffe746}
 #handheld{
   --unit:clamp(25px,min(8.6vw,5.9dvh),42px);
   --key:calc(var(--unit)*1.46);
   --print:#282d65;
   --case:#d1d1cf;
-  width:min(100%,820px);margin:0 auto;flex:none;box-sizing:border-box;
+  width:min(100%,max(var(--pad-width,820px),calc(var(--unit)*10.9 + 46px)));margin:0 auto;flex:none;box-sizing:border-box;
   display:flex;align-items:center;justify-content:space-evenly;position:relative;
   padding:calc(.42 * var(--unit)) min(1.5%,12px) calc(.49 * var(--unit));
   background:linear-gradient(170deg,#e4e3de 0%,var(--case) 64%,#c1c2c2);
@@ -387,7 +408,7 @@ body:has(.startActions) :is(#menuNote,#tinyDock,#front>.row){display:none!import
 }
 #handheld button:focus-visible{outline:3px solid #1f67bf;z-index:4}
 #handheld button:hover{filter:brightness(1.11)}
-#handheld .seat{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:calc(var(--unit)*16);padding-inline:3%;position:relative}
+#handheld .seat{display:flex;align-items:center;justify-content:space-between;width:100%;padding-inline:clamp(17px,3%,28px);position:relative}
 #handheld .cross{
   display:grid;grid-template:repeat(3,var(--unit))/repeat(3,var(--unit));
   position:relative;isolation:isolate;
@@ -406,21 +427,22 @@ body:has(.startActions) :is(#menuNote,#tinyDock,#front>.row){display:none!import
 #handheld .pairKeys b{display:block;transform:rotate(24deg)}
 #handheld .pairKeys button:is(.pressed,:active){transform:translateY(2px);box-shadow:inset 0 2px 5px #5b0526,0 1px #64052a}
 #handheld .functions{display:flex;gap:calc(.28 * var(--unit));align-self:flex-end;margin-bottom:calc(.16 * var(--unit))}
-#handheld .functions button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:calc(1.62 * var(--unit));height:calc(1.55 * var(--unit));font-size:clamp(8px,calc(.315 * var(--unit)),12px);letter-spacing:.06em}
-#handheld .functions button:before{content:'';width:83%;height:calc(.37 * var(--unit));border-radius:30px;background:linear-gradient(#8e8e95,#606169);box-shadow:0 2px 1px #34343c,0 3px 3px #0006,0 0 0 3px #0001;transform:rotate(-20deg);margin-bottom:calc(.46 * var(--unit))}
-#handheld .functions button:is(:active,.pressed):before{transform:translateY(2px) rotate(-20deg);box-shadow:inset 0 2px 2px #0005}
-#handheld .legend{position:absolute;top:calc(100% + .34 * var(--unit));left:50%;transform:translateX(-50%);font:bold clamp(8px,calc(.32 * var(--unit)),12px)/1 Arial,sans-serif;color:var(--print);letter-spacing:.065em;text-shadow:none;white-space:nowrap}
+#handheld .functions button[data-do]{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;width:calc(1.62 * var(--unit));height:calc(1.55 * var(--unit));font-size:clamp(8px,calc(.315 * var(--unit)),12px);letter-spacing:.06em}
+#handheld .functions button[data-do]:before{content:'';width:83%;height:calc(.37 * var(--unit));border-radius:30px;background:linear-gradient(#8e8e95,#606169);box-shadow:0 2px 1px #34343c,0 3px 3px #0006,0 0 0 3px #0001;transform:rotate(-20deg);margin-bottom:calc(.46 * var(--unit))}
+#handheld .functions button[data-do]:is(:active,.pressed):before{transform:translateY(2px) rotate(-20deg);box-shadow:inset 0 2px 2px #0005}
+#handheld .legend{display:none;position:absolute;top:calc(100% + .34 * var(--unit));left:50%;transform:translateX(-50%);font:bold clamp(8px,calc(.32 * var(--unit)),12px)/1 Arial,sans-serif;color:var(--print);letter-spacing:.065em;text-shadow:none;white-space:nowrap}
 #handheld .seatTag{display:none}
-#handheld.dual{--unit:clamp(22px,min(4.8vw,5.8dvh),36px);gap:2%;padding-bottom:calc(.6 * var(--unit))}
+#handheld.dual{width:min(100%,max(var(--pad-width,820px),calc(var(--unit)*20 + 40px)));--unit:clamp(22px,min(4.8vw,5.8dvh),36px);gap:2%;padding-bottom:calc(.6 * var(--unit))}
 #handheld.dual .seat{padding-inline:2%;flex:1}
 #handheld.dual .seatTag{display:block;position:absolute;top:0;left:50%;transform:translateX(-50%)}
-#handheld.dual .functions{align-self:center}
+#handheld.dual .functions{align-self:flex-end}
 @media(max-width:620px){
-  #handheld.dual{padding-top:9px;padding-bottom:44px}
+  #handheld.dual{padding-top:9px;padding-bottom:74px}
   #handheld.dual .functions{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);margin:0;gap:10px}
-  #handheld.dual .functions button{width:48px;height:32px}
+  #handheld.dual .functions button[data-do]{width:48px;height:32px}
   #handheld.dual .seatTag{top:auto;bottom:-23px;left:calc(50% - var(--unit)*1.68)}
-  #handheld.dual .seat{padding-inline:0;justify-content:space-around}
+  #handheld.dual{padding-inline:18px;width:min(100%,max(var(--pad-width,820px),calc(var(--unit)*14 + 44px)))}
+  #handheld.dual .seat{padding-inline:0;justify-content:space-between}
   #handheld.dual .legend{font-size:8px}
 }
 @media(max-height:400px){
@@ -10067,8 +10089,9 @@ const Screens=(()=>{
       return;
     }
     const leaderboard=page==='modes'&&index===4;
+    const pad=page==='modes'&&index===5;
     if(leaderboard)at(menu.boxes[3].address+256,'frame-7');
-    else if(menu.boxes)at(menu.boxes[index].address,'frame-'+menu.boxes[index].type);
+    else if(menu.boxes&&!pad)at(menu.boxes[index].address,'frame-'+menu.boxes[index].type);
     if(page==='password'){
       at(0x92,'frame-6');
       at(data.password[index].address,'frame-'+data.password[index].type);
@@ -10097,7 +10120,7 @@ const Screens=(()=>{
     }
     if(menu.pointer){
       const pose=cycle(data.cursor,t);
-      put(pose.key,menu.pointer.x,leaderboard?160:menu.pointer.y[index]);
+      put(pose.key,pad?196:menu.pointer.x,pad?181:leaderboard?160:menu.pointer.y[index]);
     }
   }
   // The leading-zero test at $80:D43B always leaves the last TWO digits.
@@ -11095,7 +11118,7 @@ const pages={
   options:'Options',controls:'Controller Select',password:'Enter Password',handicap:'Handicap'
 };
 const choices={
-  continue:['Yes','No'],title:['Start','Play Now'],modes:['1P Play','VS Play','Challenge Record','Option','Leaderboard'],
+  continue:['Yes','No'],title:['Start','Play Now'],modes:['1P Play','VS Play','Challenge Record','Option','Leaderboard','Controls panel'],
   start:['From the beginning','Continue'],opponent:['Computer','1P vs 2P'],
   options:['Levels','Levels of computer','1P vs 2P','Controller Select','Aim guide','Screen ratio','End'],
   controls:['Directional pad','L and R','A','B','Y','X','End'],handicap:['Start match']
@@ -11347,6 +11370,15 @@ function renderMenu(){
     option(1,launched?'RESUME':'PLAY NOW',157);
   }
   if(menuState.page==='modes')menuLetters().label('LEADERBOARD',84,184);
+  if(menuState.page==='modes'||menuState.page==='title'){
+    const up=$('handheld').hidden;
+    for(let dy=0;dy<=1;dy++){
+      face.fillStyle=!dy?'#11112c':menuState.index===5?'#ffe746':'#fff';
+      for(let row=0;row<5;row++){
+        face.fillRect(231+2*row,203+(up?4-row:row)*2+(1-dy)*2,18-4*row,2);
+      }
+    }
+  }
   if(menuState.page==='handicap')Duel.portraits(face);
   if(menuState.page==='password'){
     face.fillStyle='#fff187';face.fillRect(104+8*menuState.slot,64,8,1);
@@ -11467,7 +11499,7 @@ function menuInfo(){
     note='Choose Start for Modes or Play Now for 1P.';action='Start';
   }else if(p==='modes'){
     note=['Start a single-player game.','Face ten computer opponents or play against a second local player.',
-      'Try a single-player practice board with the Challenge ceiling setting.','Change difficulty, controls, aim guide or screen ratio.','Search all single-player high scores.'][i];
+      'Try a single-player practice board with the Challenge ceiling setting.','Change difficulty, controls, aim guide or screen ratio.','Search all single-player high scores.', $('padToggle').title][i];
     note=selection+' · '+note;
   }else if(p==='start'){
     note=i?'Resume with a six-symbol password.':'Start Round 01 with seven credits.';
@@ -11619,6 +11651,12 @@ function navigate(command){
       m.index=1-i;m.flashStart=m.tick;AudioPlayer.fx(11);
       if($('navButtons').contains(document.activeElement))$(m.index?'swap':'accept').focus({preventScroll:true});
     }
+  }else if(p==='modes'&&command==='right'){
+    m.beforePad=i===5?m.beforePad:i;m.index=5;
+  }else if(p==='modes'&&i===5&&command==='left'){
+    m.index=m.beforePad??4;
+  }else if(p==='modes'&&i===5&&ok){
+    return $('padToggle').click();
   }else if(p==='handicap'){
     if(ok)return Duel.begin(false);
     Duel.handicap(1,delta);return;
@@ -11703,7 +11741,7 @@ front.onclick=e=>{
     if(y<60||y>=176)return;
     m.column=x<128?0:1;m.index=Math.min(6,Math.floor((y-64)/16+0.25));
   }else{
-    const n=choices[p].findIndex((_,j)=>p==='options'?
+    const n=choices[p].findIndex((_,j)=>p==='modes'&&j===5?false:p==='options'?
       y>=Screens.optionY(j)-4&&y<Screens.optionY(j)+20:Math.abs(y-((p==='modes'&&j===4?184:rows[j+1].y)+8))<16);
     if(n<0)return;
     m.index=n;
@@ -12844,7 +12882,8 @@ const Handheld=(()=>{
   const toggle=document.createElement('button');
   toggle.id='padToggle';toggle.type='button';toggle.hidden=true;
   toggle.setAttribute('aria-controls',panel.id);
-  $('menuFrame').append(toggle);
+  const target=document.createElement('div');
+  target.id='padTarget';target.append(toggle);$('menuFrame').append(target);
   const preference='shotlab.controlsHidden';
   function setHidden(hidden){
     panel.hidden=hidden;
@@ -12860,7 +12899,10 @@ const Handheld=(()=>{
   toggle.onclick=e=>{
     releaseAll();
     setHidden(!panel.hidden);
+    dockSound();
     if(e.detail)toggle.blur();
+    if(menuState.page==='modes')menuState.index=5;
+    menuInfo();
     try{localStorage.setItem(preference,panel.hidden?'1':'0');}catch{}
   };
   const buttons=[],pressed=new Map(),held=[0,0];
@@ -12898,7 +12940,7 @@ const Handheld=(()=>{
     if(previous===key)return;
     previous=key;
     toggle.hidden=state!=='title'&&state!=='modes';
-    toggle.classList.toggle('side',state==='modes');
+    target.hidden=toggle.hidden;
     if(tools&&!vs&&!playing&&tools.matches(':popover-open'))tools.hidePopover();
     if(!tools){
       if(playing)document.querySelector('#gameLayout .stage').after(panel);
@@ -12961,6 +13003,7 @@ const Handheld=(()=>{
       else navigate(action==='b'||action==='start'?'back':action);
       return;
     }
+    if(action==='start'&&menuState.page==='modes'&&menuState.index===5)return navigate('ok');
     if(action==='start'&&launched&&!closing.includes(menuState.page))return playBoard();
     if(menuState.page==='title'&&action==='b')return navigate('down');
     if(menuState.page==='handicap'&&['up','down'].includes(action))return Duel.handicap(0,action==='up'?1:-1);
@@ -12989,9 +13032,50 @@ const Handheld=(()=>{
     button.onclick=e=>{if(!e.detail||command==='select')fireKey(command,seat);};
     button.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();};
   }
+  function dockSound(){
+    const sound=$('soundToggle');
+    (panel.hidden?($('tinyViewport')||document.body):system).append(sound);
+    sound.style.setProperty('--reveal',0);
+  }
+  const sizeKey='shotlab.padWidth';
+  function resizePanel(width){
+    panel.style.setProperty('--pad-width',Math.round(width)+'px');
+    const actual=panel.offsetWidth;
+    panel.style.setProperty('--pad-width',actual+'px');
+    return actual;
+  }
+  try{
+    const saved=Number(localStorage.getItem(sizeKey));
+    if(saved>0)panel.style.setProperty('--pad-width',saved+'px');
+  }catch{}
+  function rememberWidth(){
+    try{localStorage.setItem(sizeKey,panel.offsetWidth);}catch{}
+  }
+  for(const side of ['left','right']){
+    const grip=document.createElement('div'),sign=side==='left'?-1:1;
+    grip.className='grip';grip.dataset.edge=side;grip.tabIndex=0;
+    grip.setAttribute('role','separator');grip.setAttribute('aria-orientation','vertical');
+    grip.setAttribute('aria-label','Resize controls from '+side);
+    let drag;
+    grip.onpointerdown=e=>{
+      if(e.button!==0)return;
+      e.preventDefault();grip.setPointerCapture(e.pointerId);
+      drag={x:e.clientX,width:panel.offsetWidth};
+    };
+    grip.onpointermove=e=>{
+      if(drag&&grip.hasPointerCapture(e.pointerId))resizePanel(drag.width+2*sign*(e.clientX-drag.x));
+    };
+    grip.onlostpointercapture=()=>{drag=null;rememberWidth();};
+    grip.onkeydown=e=>{
+      if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+      e.preventDefault();e.stopPropagation();
+      resizePanel(panel.offsetWidth+sign*(e.key==='ArrowLeft'?-24:24));rememberWidth();
+    };
+    panel.append(grip);
+  }
   window.addEventListener('blur',releaseAll);
   document.addEventListener('visibilitychange',releaseAll);
-  return {update,held};
+  return {update,held,dockSound};
 })();
 
 async function start(){
@@ -13007,7 +13091,7 @@ async function start(){
     icon.getContext('2d').drawImage(sheets.bubbles,column*16,16,12,14,2,1,12,14);
     sound.prepend(icon);
   }
-  ($('tinyViewport')||document.body).append(sound);
+  Handheld.dockSound();
   sound.classList.add('soundBubble');
   let fadeTimer;
   function revealSound(opacity){
@@ -13016,6 +13100,7 @@ async function start(){
     if(opacity)fadeTimer=setTimeout(()=>revealSound(0),3000);
   }
   function sensePointer(e){
+    if(!$("handheld").hidden)return;
     const box=sound.getBoundingClientRect();
     const distance=Math.hypot(e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2);
     const alpha=1-Math.max(0,distance-box.width/2)/96;
