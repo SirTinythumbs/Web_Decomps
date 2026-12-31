@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-DI2ap7TsvJtt/9x5I4/zfFtfTUEe5ONXRLPUIiPovvs='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-J+ppPw+tv7I4m0976XVd4/1BJ8KQvzYFUO6nIBh450I='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -11059,12 +11059,12 @@ const mapping={ArrowLeft:512,ArrowRight:256,ArrowUp:2048,ArrowDown:1024,KeyQ:32,
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('#soundPanel,#soundToggle,#scoreEntry,#scoreDialog')||e.target.matches('select,summary,input[type=checkbox]'))return;
   if(!game)return;
-  if(Duel.active){Duel.key(e);return;}
+  if(Duel.active&&(!Duel.paused||e.code==='KeyP')){Duel.key(e);return;}
   if(!playing){menuKey(e);return;}
   if(game.phase!=='ready'&&['Space','Enter','NumpadEnter','Escape'].includes(e.code)){
     e.preventDefault();if(!e.repeat)settleRound();return;
   }
-  if(e.code==='Escape'){e.preventDefault();showMenu('modes');return;}
+  if(e.code==='Escape'){e.preventDefault();if(!e.repeat)showMenu('pause');return;}
   if(e.code==='KeyZ'){if(!e.repeat&&!$('undo').disabled)undo();return;}
   if(e.code==='KeyR'){if(!e.repeat&&!$('restart').disabled)restart();return;}
   const mask=mapping[e.code];
@@ -11144,13 +11144,20 @@ async function load(file) {
 'use strict';
 const front=$('frontScreen'),face=front.getContext('2d');
 const closing=['leaderboard','continue','gameover','ending','advice','results'];
+const pauseRows=[80,112,144];
+screens.menus.pause={
+  rows:[],boxes:pauseRows.map(y=>({address:(y-8)*8+14,type:7})),
+  pointer:{x:24,y:pauseRows.map(y=>y-24)}
+};
 const pages={
+  pause:'Paused',
   leaderboard:'Leaderboard',
   continue:'Continue?',gameover:'Game Over',ending:'Ending',results:'Results',advice:'Final round cleared',
   title:'Title screen',modes:'Modes',start:'Where to start?',opponent:'Opponent',
   options:'Options',controls:'Controller Select',password:'Enter Password',handicap:'Handicap'
 };
 const choices={
+  pause:['Resume','Option','Quit'],
   continue:['Yes','No'],title:['Start','Play Now'],modes:['1P Play','VS Play','Challenge Record','Option','Leaderboard','Controls panel'],
   start:['From the beginning','Continue'],opponent:['Computer','1P vs 2P'],
   options:['Levels','Levels of computer','1P vs 2P','Controller Select','Aim guide','Screen ratio','End'],
@@ -11402,6 +11409,11 @@ function renderMenu(){
     option(0,'START',133);
     option(1,launched?'RESUME':'PLAY NOW',157);
   }
+  if(menuState.page==='pause'){
+    const {label}=menuLetters();
+    label('PAUSED',104,32);
+    choices.pause.forEach((word,i)=>label(word.toUpperCase(),128-4*word.length,pauseRows[i]));
+  }
   if(menuState.page==='modes')menuLetters().label('LEADERBOARD',84,184);
   if(menuState.page==='modes'||menuState.page==='title'){
     const up=$('handheld').hidden;
@@ -11528,6 +11540,9 @@ function menuInfo(){
   let note='',action='Select';
   if(p==='title'){
     note='Choose Start for Modes or Play Now for 1P.';action='Start';
+  }else if(p==='pause'){
+    note=['Resume the current game.','Change game options.','End this game and return to the title screen.'][i];
+    action=selection;
   }else if(p==='modes'){
     note=['Start a single-player game.','Face ten computer opponents or play against a second local player.',
       'Try a single-player practice board with the Challenge ceiling setting.','Change difficulty, controls, aim guide or screen ratio.','Search all single-player high scores.', $('padToggle').title][i];
@@ -11610,15 +11625,15 @@ function positionQuickStart(quick,title=false){
 function showMenu(page,index=0){
   if(page==='leaderboard')menuState.parade=null;
   if(page==='handicap')Duel.setup();
-  AudioPlayer.screen(page,launched,run.credits>=4);
+  AudioPlayer.screen(page,launched||Duel.paused,run.credits>=4);
   playing=false;buttons=pending=0;
   if(page==='password')Object.assign(menuState,{symbols:Array(6).fill(32),slot:0,error:0,tried:null,failures:0});
-  const quick=!launched&&!closing.includes(page)&&!['opponent','handicap'].includes(page);
+  const quick=!Duel.paused&&!launched&&!closing.includes(page)&&!['opponent','handicap'].includes(page);
   positionQuickStart(quick||page==='title',page==='title');
   $('swap').hidden=closing.includes(page);
   Object.assign(menuState,{page,index,tick:0,column:0,flashStart:0});
   $('gameLayout').hidden=true;$('front').hidden=false;
-  $('swap').textContent=launched?'Resume':page==='opponent'||page==='handicap'?'VS Play':'Play Now';
+  $('swap').textContent=(launched||Duel.paused)?'Resume':page==='opponent'||page==='handicap'?'VS Play':'Play Now';
   $('swap').disabled=$('accept').disabled=false;
   menuInfo();
   ShotLabLeaderboard.menu(page);
@@ -11635,15 +11650,26 @@ function playBoard(fresh=false,trial=false){
   $('swap').hidden=false;
   launched=playing=true;buttons=pending=0;
   AudioPlayer.round(!!game.boss,challenge,resume);
-  $('gameLayout').hidden=false;$('front').hidden=true;$('swap').textContent='Menu';
+  $('gameLayout').hidden=false;$('front').hidden=true;$('swap').textContent='Pause';
   last=performance.now();leftover=0;draw();
+}
+function resumePaused(){
+  if(Duel.paused)return Duel.togglePause();
+  if(launched)playBoard();
+}
+function quitPaused(){
+  if(Duel.paused)return Duel.leave('title');
+  playing=launched=false;
+  motion=null;buttons=pending=0;
+  showMenu('title');
 }
 function backMenu(){
   switch(menuState.page){
+    case 'pause':return resumePaused();
     case 'title':return;
     case 'modes':showMenu('title');break;
     case 'controls':showMenu('options',3);break;
-    case 'options':showMenu('modes',3);break;
+    case 'options':return launched||Duel.paused?showMenu('pause'):showMenu('modes',3);
     case 'opponent':showMenu('modes',1);break;
     case 'handicap':showMenu('opponent');break;
     case 'password':showMenu('start',1);break;
@@ -11670,6 +11696,11 @@ function navigate(command){
     return;
   }
   if(command==='back')return backMenu();
+  if(p==='pause'&&ok){
+    if(i===0)return resumePaused();
+    if(i===1)return showMenu('options');
+    return quitPaused();
+  }
   const delta=command==='left'||command==='up'?-1:1;
   const vertical=command==='up'||command==='down';
   const wrap=(v,n)=>(v+n)%n;
@@ -11739,7 +11770,7 @@ $('swap').onclick=e=>{
   if(Duel.active)return Duel.togglePause();
   if(!playing&&!launched&&['opponent','handicap'].includes(menuState.page))return navigate('ok');
   if(playing&&game.phase!=='ready'&&!challenge&&record)return settleRound();
-  if(playing)showMenu('modes');else playBoard();
+  if(playing)showMenu('pause');else playBoard();
 };
 function hoverMenuChoice(index,column=menuState.column){
   if(index<0||(menuState.index===index&&menuState.column===column))return;
@@ -11784,7 +11815,7 @@ function pointAtMenu(e,hover){
     index=choices[p].findIndex((_,j)=>{
       if(p==='modes'&&j===5)return false;
       if(p==='options')return y>=Screens.optionY(j)-4&&y<Screens.optionY(j)+20;
-      const rowY=p==='modes'&&j===4?184:rows[j+1].y;
+      const rowY=p==='pause'?pauseRows[j]:p==='modes'&&j===4?184:rows[j+1].y;
       return y>=rowY-8&&y<rowY+24;
     });
     if(index<0)return;
@@ -12096,11 +12127,12 @@ const Duel=(()=>{
     show('vsName',cpu?'Computer':'Player 2');
     AudioPlayer.versus();draw();
   }
-  function leave(){
+  function leave(destination){
     const cpu=battle.cpu;
     resetKeys();battle=null;paused=false;
     $('vsView').hidden=true;$('vsOverlay').hidden=true;
-    AudioPlayer.music(0);showMenu('opponent',cpu?0:1);
+    AudioPlayer.music(0);
+    if(destination==='title')showMenu('title');else showMenu('opponent',cpu?0:1);
   }
   function panel(tag,title,text,action){
     show('vsOverTag',tag);show('vsOutcome',title);show('vsResult',text);show('vsAction',action);
@@ -12111,10 +12143,12 @@ const Duel=(()=>{
     if(battle.result)return leave();
     paused=!paused;resetKeys();
     if(paused){
-      AudioPlayer.screen('modes',true);show('swap','Resume');
-      panel('VS Play','Paused','Both boards are paused.','Resume');
+      $('vsView').hidden=true;
+      showMenu('pause');
     }else{
+      $('front').hidden=true;$('vsView').hidden=false;
       $('vsOverlay').hidden=true;show('swap','Pause');
+      syncGuide();draw();
       last=performance.now();leftover=0;AudioPlayer.round(false,false,true);
     }
   }
@@ -12353,7 +12387,7 @@ const Duel=(()=>{
   }
   function tick(){
     pollControllers();
-    if(paused)return;
+    if(paused){animateMenu();return;}
     if(battle.result){battle.result.age++;return;}
     V.tick(battle,input(),AudioPlayer.fx);
     draw();
@@ -12995,7 +13029,7 @@ const Handheld=(()=>{
   }
   let previous='';
   function update(){
-    const vs=Duel.active,dual=vs&&!Duel.match.cpu,entry=!$('scoreEntry').hidden;
+    const vs=Duel.active&&!Duel.paused,dual=vs&&!Duel.match.cpu,entry=!$('scoreEntry').hidden;
     const state=vs?(Duel.paused||Duel.match.result?'vsEnd':'play'):playing?(game.phase==='ready'?'play':'end'):entry?'entry':menuState.page;
     const key=state+dual+launched+!!ShotLabLeaderboard.board.browse;
     if(previous===key)return;
@@ -13021,18 +13055,18 @@ const Handheld=(()=>{
     }
     const pair=system.querySelectorAll('[data-do]');
     pair[0].title=vs||playing?'Stats and controls':'Next selection';
-    pair[1].title=vs?'Pause or resume':playing?'Menu':launched?'Resume':'Confirm';
+    pair[1].title=vs||playing?'Pause':launched||Duel.paused?'Resume':'Confirm';
     for(const b of pair)b.setAttribute('aria-label',b.textContent+': '+b.title);
   }
   function fireKey(action,seat){
     if(!game)return;
     const direction=masks[action];
-    if(action==='select'&&(playing||Duel.active)){
+    if(action==='select'&&(playing||(Duel.active&&!Duel.paused))){
       if(tools)tools.togglePopover();
       else (Duel.active?$('vsHUD'):stats).scrollIntoView({block:'nearest'});
       return;
     }
-    if(Duel.active){
+    if(Duel.active&&!Duel.paused){
       if(action==='start')return Duel.togglePause();
       if(Duel.paused||Duel.match.result){
         if(action==='a')Duel.proceed();
@@ -13065,7 +13099,7 @@ const Handheld=(()=>{
       return;
     }
     if(action==='start'&&menuState.page==='modes'&&menuState.index===5)return navigate('ok');
-    if(action==='start'&&launched&&!closing.includes(menuState.page))return playBoard();
+    if(action==='start'&&(launched||Duel.paused)&&!closing.includes(menuState.page))return resumePaused();
     if(menuState.page==='title'&&action==='b')return navigate('down');
     if(menuState.page==='handicap'&&['up','down'].includes(action))return Duel.handicap(0,action==='up'?1:-1);
     navigate(action==='a'||action==='start'?'ok':action==='b'?'back':action==='select'?'down':action);
@@ -13131,7 +13165,7 @@ const Handheld=(()=>{
     }catch{}
   }
   function snapSize(value,top){
-    const frame=$(Duel.active?'vsPlay':playing?'boardFrame':'menuFrame');
+    const frame=$(Duel.active&&!Duel.paused?'vsPlay':playing?'boardFrame':'menuFrame');
     const bounds=frame.getBoundingClientRect();
     if(!bounds.width||!bounds.height)return value;
     // A centered width change moves each edge by half the width difference.
