@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-PzgtS7Nf8Jm+ARS0XVGgPjwllPftTIWI4tKZI66Oq2U='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-622T82HiLDuL9ukfmDaX72V96ko8fE3eN9QcZO2dAmui6c='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -357,6 +357,14 @@ body:has(#scoreDialog:not([hidden])) :is(#navButtons,#menuNote){display:none!imp
 body:has(.startActions) :is(#menuNote,#tinyDock,#front>.row){display:none!important}
 </style>
 <style>/* Handheld controls. All surfaces are native HTML controls. */
+#padToggle{
+  position:absolute;right:1.5%;bottom:2%;z-index:5;
+  width:clamp(44px,6vmin,56px);aspect-ratio:1;padding:0;border:0;
+  background:transparent;color:white;font:700 clamp(21px,3vmin,30px)/1 Arial,sans-serif;
+  text-shadow:0 2px 2px #000,0 0 4px #000;outline-offset:-4px
+}
+#padToggle.side{bottom:50%;transform:translateY(50%)}
+#padToggle:is(:hover,:focus-visible){color:#ffe746}
 #handheld{
   --unit:clamp(25px,min(8.6vw,5.9dvh),42px);
   --key:calc(var(--unit)*1.46);
@@ -12833,6 +12841,28 @@ const Handheld=(()=>{
   panel.id='handheld';
   panel.setAttribute('role','group');
   panel.setAttribute('aria-label','Game controls');
+  const toggle=document.createElement('button');
+  toggle.id='padToggle';toggle.type='button';toggle.hidden=true;
+  toggle.setAttribute('aria-controls',panel.id);
+  $('menuFrame').append(toggle);
+  const preference='shotlab.controlsHidden';
+  function setHidden(hidden){
+    panel.hidden=hidden;
+    toggle.textContent=hidden?'\u25b2':'\u25bc';
+    toggle.title=hidden?'Show controls':'Hide controls';
+    toggle.setAttribute('aria-label',toggle.title);
+    toggle.setAttribute('aria-expanded',String(!hidden));
+  }
+  let collapsed=false;
+  try{collapsed=localStorage.getItem(preference)==='1';}catch{}
+  setHidden(collapsed);
+  toggle.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation();};
+  toggle.onclick=e=>{
+    releaseAll();
+    setHidden(!panel.hidden);
+    if(e.detail)toggle.blur();
+    try{localStorage.setItem(preference,panel.hidden?'1':'0');}catch{}
+  };
   const buttons=[],pressed=new Map(),held=[0,0];
   const masks={left:512,right:256,up:2048,down:1024};
   const tools=$('tinyStats');
@@ -12867,6 +12897,8 @@ const Handheld=(()=>{
     const key=state+dual+launched+!!ShotLabLeaderboard.board.browse;
     if(previous===key)return;
     previous=key;
+    toggle.hidden=state!=='title'&&state!=='modes';
+    toggle.classList.toggle('side',state==='modes');
     if(tools&&!vs&&!playing&&tools.matches(':popover-open'))tools.hidePopover();
     if(!tools){
       if(playing)document.querySelector('#gameLayout .stage').after(panel);
