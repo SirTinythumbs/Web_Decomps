@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-2HmD42O2q85pVC5la8ApqyMfZc6so2MPMn4Op4Wmaew='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-bmaCeM41RcqD/IHfYi/HZzKIcX1fDG7eBSs03GqtJds='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -11214,20 +11214,13 @@ function menuLetters(){
       const font=document.createElement('canvas'),ctx=font.getContext('2d');
       font.width=128;font.height=48;
       ctx.drawImage(sheet,...parts['title-font'],0,0,128,48);
-      if(ink==='name'){
-        const pixels=ctx.getImageData(0,0,128,48),a=pixels.data;
-        for(let i=0;i<a.length;i+=4){
-          if(a[i]<128||a[i+1]<128||a[i+2]<128)a[i+3]=0;
-          else a[i]=a[i+1]=a[i+2]=255;
-        }
-        ctx.putImageData(pixels,0,0);
-      }else if(ink!=='white'){
-        const pixels=ctx.getImageData(0,0,128,48),a=pixels.data;
-        for(let i=0;i<a.length;i+=4)if(a[i]>128&&a[i+1]>128&&a[i+2]>128){
-          a[i]=ink==='gold'?255:140;a[i+1]=ink==='gold'?231:255;a[i+2]=ink==='gold'?70:143;
-        }
-        ctx.putImageData(pixels,0,0);
+      const pixels=ctx.getImageData(0,0,128,48),a=pixels.data;
+      const rgb=ink==='mint'?[140,255,143]:ink==='gold'?[255,231,70]:[255,255,255];
+      for(let i=0;i<a.length;i+=4){
+        if(a[i]<128||a[i+1]<128||a[i+2]<128)a[i+3]=0;
+        else a.set(rgb,i);
       }
+      ctx.putImageData(pixels,0,0);
       menuFonts.set(ink,font);
     }
     const font=menuFonts.get(ink);
@@ -11236,7 +11229,7 @@ function menuLetters(){
       if(n>=0&&n<95)face.drawImage(font,(n%16)*8,(n>>4)*8,8,8,x,y,8,8);
       else{
         // Keep supported international names legible outside the cartridge alphabet.
-        face.save();face.font='bold 11px sans-serif';face.fillStyle='white';
+        face.save();face.font='bold 11px sans-serif';face.fillStyle=ink==='mint'?'#8cff8f':'white';
         face.fillText(ch,x,y+8,8);face.restore();
       }
       x+=8;
@@ -11372,7 +11365,7 @@ function drawNameEntry(){
   const start=field.selectionStart,end=field.selectionEnd;
   face.fillStyle='#fff';
   for(let i=0;i<10;i++)face.fillRect(89+i*8,131,6,1);
-  small(field.value,88,121,'name');
+  small(field.value,88,121);
   if(typing){
     face.fillStyle='#ffff29';
     if(start!==end){
@@ -11385,7 +11378,7 @@ function drawNameEntry(){
     field.hasAttribute('aria-invalid')?(field.value.trim()?'Choose another name':'Enter a name or choose SKIP'):
     hint.includes('Retry')||hint.includes('Could not save')?'Save failed. Try again':
     location.protocol==='file:'?'This browser only':'NAME & SCORE PUBLIC';
-  small(help,center(help),211,'name');
+  small(help,center(help),211);
   if(onSave)stamp('frame-9',60,140);
   if(onSkip)stamp(saved?'frame-3':'frame-9',saved?136:148,140);
   const left=saved?'SAVED':'SAVE',right=saved?'RESULTS':'SKIP';
