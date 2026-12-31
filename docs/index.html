@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-/38DLKVTHe5Q0Iapy6e/nwDfsToBVjr8KrxCOSFxAoM='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-I3KtjylBt8ePjUGurIvDZYVfZy+Jj7GeGCCkk/QqAIw='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -344,9 +344,17 @@ body:has(#scoreDialog:not([hidden])) :is(#navButtons,#menuNote){display:none!imp
 @media(prefers-reduced-motion:reduce){#soundToggle.soundBubble{transition:none}}
 </style>
 <style>
-#navButtons.startActions,#tinyButtons #navButtons.startActions{flex-direction:column;align-items:stretch;gap:5px;width:fit-content;margin-inline:auto}
-#navButtons.startActions #swap{width:100%}
-#tinyButtons:has(.startActions) #menuNote{display:none}
+#menuFrame #navButtons.startActions{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);width:auto;height:100%;
+  aspect-ratio:256/224;margin:0;padding:0;pointer-events:none;opacity:0;z-index:2
+}
+#menuFrame .startActions :is(#accept,#swap){
+  position:absolute;left:31.25%;width:37.5%;height:10.714%;min-height:0;min-width:0!important;
+  margin:0;padding:0;pointer-events:auto;touch-action:manipulation
+}
+.startActions #accept{top:57.589%}
+.startActions #swap{top:68.303%}
+body:has(.startActions) :is(#menuNote,#tinyDock,#front>.row){display:none!important}
 </style>
 </head>
 <body><main>
@@ -10975,7 +10983,7 @@ const pages={
   options:'Options',controls:'Controller Select',password:'Enter Password',handicap:'Handicap'
 };
 const choices={
-  continue:['Yes','No'],title:['Start'],modes:['1P Play','VS Play','Challenge Record','Option','Leaderboard'],
+  continue:['Yes','No'],title:['Start','Play Now'],modes:['1P Play','VS Play','Challenge Record','Option','Leaderboard'],
   start:['From the beginning','Continue'],opponent:['Computer','1P vs 2P'],
   options:['Levels','Levels of computer','1P vs 2P','Controller Select','Aim guide','Screen ratio','End'],
   controls:['Directional pad','L and R','A','B','Y','X','End'],handicap:['Start match']
@@ -11198,9 +11206,27 @@ function renderMenu(){
     face.fillStyle='#080819';face.fillRect(0,0,256,224);
   }
   Screens.compose(screens,menuState,(key,x,y)=>{
+    if(menuState.page==='title'){
+      if(key==='push-start')return;
+      if(key==='title-logo'){
+        const shade=face.createRadialGradient(128,146,35,128,146,64);
+        shade.addColorStop(0,'rgba(0,0,24,.88)');
+        shade.addColorStop(1,'rgba(0,0,24,0)');
+        face.fillStyle=shade;face.fillRect(64,82,128,128);
+      }
+      if(key==='title-logo'||key==='web-subtitle')y-=14;
+    }
     const rect=screens.parts[key];
     face.drawImage(sheets['screen-parts'],...rect,x,y,rect[2],rect[3]);
   });
+  if(menuState.page==='title'){
+    const {label,stamp}=menuLetters();
+    const y=133+24*menuState.index;
+    stamp('frame-3',88,y-8);
+    stamp(Screens.cycle(screens.cursor,reduced.matches?0:menuState.tick).key,60,y-24);
+    label('START',108,133);
+    label(launched?'RESUME':'PLAY NOW',launched?104:96,157);
+  }
   if(menuState.page==='modes')menuLetters().label('LEADERBOARD',84,184);
   if(menuState.page==='handicap')Duel.portraits(face);
   if(menuState.page==='password'){
@@ -11319,7 +11345,7 @@ function menuInfo(){
   const selection=choices[p]?.[i]||pages[p];
   let note='',action='Select';
   if(p==='title'){
-    note='Press Enter or tap the title to start.';action='Start';
+    note='Choose Start for Modes or Play Now for 1P.';action='Start';
   }else if(p==='modes'){
     note=['Start a single-player game.','Face ten computer opponents or play against a second local player.',
       'Try a single-player practice board with the Challenge ceiling setting.','Change difficulty, controls, aim guide or screen ratio.','Search all single-player high scores.'][i];
@@ -11379,9 +11405,23 @@ function menuInfo(){
 // Keep the shared game control in its original dock when it changes roles.
 const swapHome=document.createComment('game controls');
 $('swap').before(swapHome);
+const navHome=document.createComment('menu controls');
+$('navButtons').before(navHome);
+function titleSelect(index){
+  if(playing||menuState.page!=='title'||menuState.index===index)return;
+  menuState.index=index;
+  renderMenu();
+}
+for(const [index,id] of ['accept','swap'].entries()){
+  const button=$(id);
+  button.addEventListener('pointermove',()=>titleSelect(index));
+  button.addEventListener('focus',()=>titleSelect(index));
+}
 function positionQuickStart(quick,title=false){
   const nav=$('navButtons'),button=$('swap');
   nav.classList.toggle('startActions',title);
+  if(title)$('menuFrame').append(nav);
+  else if(nav.parentNode!==navHome.parentNode)navHome.after(nav);
   if(quick)nav.append(button);
   else swapHome.after(button);
 }
@@ -11392,7 +11432,7 @@ function showMenu(page,index=0){
   playing=false;buttons=pending=0;
   if(page==='password')Object.assign(menuState,{symbols:Array(6).fill(32),slot:0,error:0,tried:null,failures:0});
   const quick=!launched&&!closing.includes(page)&&!['opponent','handicap'].includes(page);
-  positionQuickStart(quick,quick&&page==='title');
+  positionQuickStart(quick||page==='title',page==='title');
   $('swap').hidden=closing.includes(page);
   Object.assign(menuState,{page,index,tick:0,column:0});
   $('gameLayout').hidden=true;$('front').hidden=false;
@@ -11455,7 +11495,11 @@ function navigate(command){
     if(ok)return enterKey(i);
     m.index=Campaign.move(screens,i,command);
   }else if(p==='title'){
-    if(ok)return showMenu('modes');
+    if(ok)return i?playBoard():showMenu('modes');
+    if(vertical){
+      m.index=1-i;AudioPlayer.fx(11);
+      if($('navButtons').contains(document.activeElement))$(m.index?'swap':'accept').focus({preventScroll:true});
+    }
   }else if(p==='handicap'){
     if(ok)return Duel.begin(false);
     Duel.handicap(1,delta);return;
@@ -11501,7 +11545,7 @@ function menuKey(e){
   e.preventDefault();if(!e.repeat||!['ok','back'].includes(command))navigate(command);
 }
 for(const [id,cmd] of Object.entries({navUp:'up',navDown:'down',navLeft:'left',navRight:'right',back:'back',accept:'ok'}))
-  $(id).onclick=e=>{e.currentTarget.blur();navigate(cmd);};
+  $(id).onclick=e=>{if(id==='accept')titleSelect(0);e.currentTarget.blur();navigate(cmd);};
 $('swap').onclick=e=>{
   e.currentTarget.blur();
   if(Duel.active)return Duel.togglePause();
@@ -11520,7 +11564,8 @@ front.onclick=e=>{
     return;
   }
   if(p==='leaderboard')return;
-  if(p==='title'||(closing.includes(p)&&p!=='continue'))return navigate('ok');
+  if(p==='title')return;
+  if(closing.includes(p)&&p!=='continue')return navigate('ok');
   if(p==='continue'){
     if(y>=88&&y<152){m.index=y<120?0:1;navigate('ok');}
     return;
