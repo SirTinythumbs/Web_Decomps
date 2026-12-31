@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-a+VM1GYxRVLUc9n49KpkSqdBIIiobDN519hAZCCulEM='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-biFj3/jY0RnivbwOYEUCxHT9xxBQk1px6cJ3J+8R1zM='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -319,6 +319,13 @@ body:has(#scoreDialog:not([hidden])) :is(#navButtons,#menuNote,#leaderButton){di
 #scoreDialog button{position:absolute;pointer-events:auto;touch-action:manipulation;top:75%;height:15%;width:34%;min-width:0;min-height:0;border:0;padding:0;cursor:pointer}
 #scoreDialog #lbReplay{left:14.25%}
 #scoreDialog #lbMenu{left:51.75%}
+#scoreDialog.browse #lbMenu{left:2%;width:49%;top:75%}
+#scoreDialog #lbQuery{position:absolute;pointer-events:auto;left:31%;top:9%;width:65%;height:8%;font:16px monospace;cursor:text}
+#scoreDialog #lbSwipe{position:absolute;pointer-events:auto;touch-action:none;inset:18% 0 25%}
+#scoreDialog :is(#lbUp,#lbDown){left:73%;width:13%;top:75%}
+#scoreDialog #lbDown{left:86%}
+#scoreDialog [hidden]{display:none!important}
+
 </style>
 </head>
 <body><main>
@@ -462,6 +469,10 @@ body:has(#scoreDialog:not([hidden])) :is(#navButtons,#menuNote,#leaderButton){di
 </main>
 <section id="scoreDialog" aria-label="1P leaderboard" hidden>
 <div class="scoreReadout" aria-live="polite"><span id="lbRank"></span><div data-score-table></div></div>
+<input id="lbQuery" type="search" maxlength="10" autocomplete="off" spellcheck="false" aria-label="Search leaderboard by name" hidden>
+<button type="button" id="lbUp" aria-label="Scroll up" hidden>Up</button>
+<button type="button" id="lbDown" aria-label="Scroll down" hidden>Down</button>
+<div id="lbSwipe" hidden></div>
 <button type="button" id="lbReplay">Replay</button>
 <button type="button" id="lbMenu">Menu</button>
 </section>
@@ -9915,7 +9926,9 @@ const Screens=(()=>{
       put(cycle(data.cursor,t).key,menu.pointer.x,optionY(index)-24);
       return;
     }
-    if(menu.boxes)at(menu.boxes[index].address,'frame-'+menu.boxes[index].type);
+    const leaderboard=page==='modes'&&index===4;
+    if(leaderboard)at(menu.boxes[3].address+256,'frame-7');
+    else if(menu.boxes)at(menu.boxes[index].address,'frame-'+menu.boxes[index].type);
     if(page==='password'){
       at(0x92,'frame-6');
       at(data.password[index].address,'frame-'+data.password[index].type);
@@ -9944,7 +9957,7 @@ const Screens=(()=>{
     }
     if(menu.pointer){
       const pose=cycle(data.cursor,t);
-      put(pose.key,menu.pointer.x,menu.pointer.y[index]);
+      put(pose.key,menu.pointer.x,leaderboard?160:menu.pointer.y[index]);
     }
   }
   // The leading-zero test at $80:D43B always leaves the last TWO digits.
@@ -10941,7 +10954,7 @@ const pages={
   options:'Options',controls:'Controller Select',password:'Enter Password',handicap:'Handicap'
 };
 const choices={
-  continue:['Yes','No'],title:['Start'],modes:['1P Play','VS Play','Challenge Record','Option'],
+  continue:['Yes','No'],title:['Start'],modes:['1P Play','VS Play','Challenge Record','Option','Leaderboard'],
   start:['From the beginning','Continue'],opponent:['Computer','1P vs 2P'],
   options:['Levels','Levels of computer','1P vs 2P','Controller Select','Aim guide','Screen ratio','End'],
   controls:['Directional pad','L and R','A','B','Y','X','End'],handicap:['Start match']
@@ -11030,14 +11043,23 @@ function scoreRunners(t){
 }
 function drawScorePage(){
   const {stamp,label,small,center}=menuLetters();
-  const {entries,mine,status}=ShotLabLeaderboard.board;
+  const {entries,mine,status,browse,offset,total}=ShotLabLeaderboard.board;
   const time=reduced.matches?0:menuState.tick;
   stamp('menu-pattern',0,0);
   const bar=(x,y,w,color='#bcbaff')=>{face.fillStyle=color;face.fillRect(x,y,w,1);};
   label('LEADERBOARD',84,3);
   bar(14,10,58);bar(184,10,58);
-  small('NAME',10,23,'gold');small('ROUND',108,23,'gold');small('SCORE',168,23,'gold');small('RANK',216,23,'gold');
-  bar(8,33,240);
+  if(browse){
+    const input=$('lbQuery'),active=document.activeElement===input;
+    small('SEARCH',12,25,'gold');
+    face.fillStyle=active?'#ffef49':'#bcbaff';face.fillRect(72,20,175,17);
+    face.fillStyle='#181866';face.fillRect(73,21,173,15);
+    small(input.value||(!active?'Type a name...':''),80,25);
+    if(active&&time%48<28){face.fillStyle='#ffef49';face.fillRect(79+8*input.selectionStart,24,1,10);}
+  }
+  const dy=browse?19:0;
+  small('NAME',10,23+dy,'gold');small('ROUND',108,23+dy,'gold');small('SCORE',168,23+dy,'gold');small('RANK',216,23+dy,'gold');
+  bar(8,33+dy,240);
   function row(entry,y){
     small(entry.name,10,y,entry.rank===mine?.rank?'mint':'white');
     const stage=String(entry.round).padStart(2,'0');
@@ -11051,12 +11073,25 @@ function drawScorePage(){
     face.restore();
   }
   const inTop=mine&&entries.some(e=>e.rank===mine.rank);
-  entries.forEach((e,i)=>row(e,37+11*i));
+  entries.forEach((e,i)=>row(e,37+dy+11*i));
   if(!entries.length){
-    const msg=status==='loading'?'LOADING SCORES...':status==='error'?'SCORES UNAVAILABLE':'NO SCORES YET';
+    const msg=status==='loading'?'LOADING SCORES...':status==='error'?'SCORES UNAVAILABLE':browse&&$('lbQuery').value?'NO MATCHES':'NO SCORES YET';
     small(msg,center(msg),80);
-    const line=status==='error'?'RETRYING SOON':status==='ready'?'PLAY 1P TO SET A SCORE':'';
+    const line=status==='error'?'RETRYING SOON':status==='ready'?(browse&&$('lbQuery').value?'TRY ANOTHER NAME':'PLAY 1P TO SET A SCORE'):'';
     small(line,center(line),96,'gold');
+  }
+  if(browse){
+    bar(8,166,240);
+    face.fillStyle='#ffef49';
+    for(let k=0;k<6;k++)face.fillRect(5+k,184-k,1,1+2*k);
+    label('BACK TO MENU',17,177);
+    const range=total?(offset+1)+'-'+(offset+entries.length)+'/'+total:'';
+    face.save();face.translate(156,181);face.scale(Math.min(1,72/(8*range.length)),1);small(range,-4*range.length,0,'gold');face.restore();
+    for(const [x,dir,enabled] of [[203,-1,offset>0],[236,1,offset+10<total]]){
+      face.fillStyle=enabled?'#ffef49':'#8281c7';
+      for(let k=0;k<7;k++)face.fillRect(x-k,184+dir*(3-k),1+2*k,1);
+    }
+    scoreRunners(time);return;
   }
   if(mine&&!inTop){
     bar(8,150,78);bar(170,150,78);
@@ -11145,6 +11180,7 @@ function renderMenu(){
     const rect=screens.parts[key];
     face.drawImage(sheets['screen-parts'],...rect,x,y,rect[2],rect[3]);
   });
+  if(menuState.page==='modes')menuLetters().label('LEADERBOARD',84,184);
   if(menuState.page==='handicap')Duel.portraits(face);
   if(menuState.page==='password'){
     face.fillStyle='#fff187';face.fillRect(104+8*menuState.slot,64,8,1);
@@ -11265,7 +11301,7 @@ function menuInfo(){
     note='Press Enter or tap the title to start.';action='Start';
   }else if(p==='modes'){
     note=['Start a single-player game.','Face ten computer opponents or play against a second local player.',
-      'Try a single-player practice board with the Challenge ceiling setting.','Change difficulty, controls, aim guide or screen ratio.'][i];
+      'Try a single-player practice board with the Challenge ceiling setting.','Change difficulty, controls, aim guide or screen ratio.','Search all single-player high scores.'][i];
     note=selection+' · '+note;
   }else if(p==='start'){
     note=i?'Resume with a six-symbol password.':'Start Round 01 with seven credits.';
@@ -11364,6 +11400,7 @@ function navigate(command){
   const m=menuState,p=m.page,i=m.index,ok=command==='ok';
   if(p!=='title'||ok)AudioPlayer.fx(ok?12:11);
   if(p==='leaderboard'){
+    if(ShotLabLeaderboard.board.browse)return ShotLabLeaderboard.browseKey(command);
     if(ok||command==='back')return ShotLabLeaderboard.leave(ok&&i===0);
     m.index=1-i;
     $(m.index?'lbMenu':'lbReplay').focus({preventScroll:true});
@@ -11404,7 +11441,7 @@ function navigate(command){
     else if(i===5)setRatioMode(wrap(m.ratioMode+delta,ratioModes.length));
     else if(ok)return i===3?showMenu('controls'):backMenu();
   }else if(ok){
-    if(p==='modes')return i===2?playBoard(true,true):showMenu(['start','opponent',null,'options'][i]);
+    if(p==='modes')return i===4?ShotLabLeaderboard.open(null,true):i===2?playBoard(true,true):showMenu(['start','opponent',null,'options'][i]);
     if(p==='start')return i===1?showMenu('password'):playBoard(true);
     if(p==='opponent')return i?showMenu('handicap'):Duel.begin(true);
   }
@@ -11470,7 +11507,7 @@ front.onclick=e=>{
     m.column=x<128?0:1;m.index=Math.min(6,Math.floor((y-64)/16+0.25));
   }else{
     const n=choices[p].findIndex((_,j)=>p==='options'?
-      y>=Screens.optionY(j)-4&&y<Screens.optionY(j)+20:Math.abs(y-(rows[j+1].y+8))<16);
+      y>=Screens.optionY(j)-4&&y<Screens.optionY(j)+20:Math.abs(y-((p==='modes'&&j===4?184:rows[j+1].y)+8))<16);
     if(n<0)return;
     m.index=n;
   }
@@ -12073,11 +12110,16 @@ const ShotLabLeaderboard=(()=>{
   const find=s=>root.querySelector(s),rows=find('tbody'),notice=find('.lbNotice');
   const scope=file?'This browser only':'Shared leaderboard';
   find('.lbScope').textContent=scope;
+  let browsing=false,source=null,offset=0;
   function render(data){
     const mine=snapshot?board.mine:data.personalBest||null;
-    board={entries:data.entries.slice(0,10),mine,status:'ready'};
+    const query=browsing?search.value.trim().toLowerCase():'';
+    const matches=browsing?data.entries.concat(data.moreEntries||[]).filter(e=>e.name.toLowerCase().includes(query)):data.entries;
+    offset=Math.min(offset,Math.max(0,matches.length-10));
+    if(browsing)source=data;
+    board={entries:matches.slice(offset,offset+10),mine,status:'ready',browse:browsing,offset,total:matches.length};
     rows.replaceChildren();
-    for(const entry of data.entries.slice(0,10)){
+    for(const entry of board.entries){
       const tr=rows.insertRow();
       if(mine?.rank===entry.rank)tr.className='lbYou';
       for(const value of [entry.rank,entry.name,String(entry.round).padStart(2,'0'),number(entry.score)]){
@@ -12085,11 +12127,11 @@ const ShotLabLeaderboard=(()=>{
       }
     }
     if(!widget){
-      el('lbRank').textContent=mine?'Your entry: '+mine.name+', '+number(mine.score)+' points, place '+mine.rank:'';
+      el('lbRank').textContent=browsing?matches.length+' results':mine?'Your entry: '+mine.name+', '+number(mine.score)+' points, place '+mine.rank:'';
       if(!el('scoreDialog').hidden)renderMenu();
     }
     root.dataset.state='ready';
-    notice.textContent=rows.children.length?'':'No scores yet. Finish a 1P game to claim the first spot.';
+    notice.textContent=rows.children.length?'':query?'No matches.':'No scores yet. Finish a 1P game to claim the first spot.';
   }
   async function refresh(){
     const id=++loading;
@@ -12120,32 +12162,63 @@ const ShotLabLeaderboard=(()=>{
   const replay=el('lbReplay'),menuButton=el('lbMenu');
   el('menuFrame').append(dialog);
   find('.lbRefresh').hidden=true;
-  function open(result=null){
+  const search=el('lbQuery'),up=el('lbUp'),down=el('lbDown'),swipe=el('lbSwipe');
+  function scrollScores(delta){
+    if(!browsing||!source)return;
+    const next=Math.max(0,Math.min(offset+delta,board.total-10));
+    if(next!==offset){offset=next;render(source);}
+  }
+  search.oninput=()=>{offset=0;if(source)render(source);else renderMenu();};
+  search.onfocus=search.onblur=search.onselect=()=>{if(browsing)renderMenu();};
+  up.onclick=()=>scrollScores(-1);
+  down.onclick=()=>scrollScores(1);
+  el('menuFrame').addEventListener('wheel',e=>{
+    if(!browsing||dialog.hidden||!e.deltaY)return;
+    e.preventDefault();scrollScores(Math.sign(e.deltaY)*Math.min(5,Math.ceil(Math.abs(e.deltaY)/60)));
+  },{passive:false});
+  let lastY;
+  swipe.onpointerdown=e=>{swipe.setPointerCapture(e.pointerId);lastY=e.clientY;};
+  swipe.onpointermove=e=>{
+    if(!swipe.hasPointerCapture(e.pointerId))return;
+    const step=dialog.getBoundingClientRect().height*11/224;
+    const count=Math.trunc((lastY-e.clientY)/step);
+    if(count){scrollScores(count);lastY-=count*step;}
+  };
+  function browseKey(command){
+    if(command==='back'||command==='ok')return leave(false);
+    scrollScores(({up:-1,down:1,left:-10,right:10})[command]||0);
+  }
+  function open(result=null,browse=false){
     if(current?.busy&&!current.saved)return;
     // A completed run keeps its own rank and table in the same snapshot.
     // Opening from the title (or skipping entry) reads the current best.
     loading++;
     snapshot=!!result;
+    browsing=browse;offset=0;source=null;search.value='';
+    dialog.classList.toggle('browse',browse);
+    search.hidden=up.hidden=down.hidden=swipe.hidden=!browse;
+    replay.hidden=browse;
+    menuButton.textContent=browse?'Back to menu':'Menu';
     const mine=result?.personalBest??(result?{rank:result.rank,name:current.name,score:current.score,round:current.round}:null);
-    board={entries:[],mine,status:'loading'};
+    board={entries:[],mine,status:'loading',browse,offset:0,total:0};
     rows.replaceChildren();
     heading.textContent='';
     root.dataset.state='loading';
     if(result)render(result);
     showMenu('leaderboard');
-    replay.focus({preventScroll:true});
+    (browse?menuButton:replay).focus({preventScroll:true});
     if(!result)refresh();
   }
   function leave(play){
     if(dialog.hidden)return;
     dialog.hidden=true;
-    loading++;snapshot=false;
+    loading++;snapshot=false;browsing=false;source=null;offset=0;
     if(play){
       menuState.page='modes';
       playBoard(true);
     }else showMenu('modes');
   }
-  el('leaderButton').onclick=()=>open();
+  el('leaderButton').onclick=()=>open(null,true);
   for(const [index,button] of [replay,menuButton].entries()){
     const select=()=>{
       if(dialog.hidden||menuState.index===index)return;
@@ -12158,6 +12231,16 @@ const ShotLabLeaderboard=(()=>{
   dialog.addEventListener('keydown',e=>{
     e.stopPropagation();
     if(e.key==='Tab'||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(browsing){
+      const k=e.key;
+      if(k==='Escape'){e.preventDefault();leave(false);return;}
+      const steps={ArrowUp:-1,ArrowDown:1,PageUp:-10,PageDown:10,Home:-Infinity,End:Infinity};
+      if(e.target===search&&['Home','End'].includes(k))return;
+      if(Object.hasOwn(steps,k)){e.preventDefault();scrollScores(steps[k]);}
+      else if(e.target===search&&k==='Enter'){e.preventDefault();menuButton.focus({preventScroll:true});}
+      else if(e.target!==search&&k.length===1&&k!==' '){e.preventDefault();search.focus();search.value=(search.value+k).slice(0,10);search.oninput();}
+      return;
+    }
     const key=frontKey[e.code];
     if(!key)return;
     e.preventDefault();
@@ -12201,7 +12284,7 @@ const ShotLabLeaderboard=(()=>{
   });
   async function menu(page){
     dialog.hidden=page!=='leaderboard';
-    el('leaderButton').hidden=['gameover','continue','leaderboard','ending','advice'].includes(page);
+    el('leaderButton').hidden=['modes','gameover','continue','leaderboard','ending','advice'].includes(page);
     form.hidden=true;
     if(form.contains(accept)){
       nav.append(accept);
@@ -12282,7 +12365,7 @@ const ShotLabLeaderboard=(()=>{
       if(current===item)accept.disabled=false;
     }
   }
-  return {read,refresh,open,menu,leave,get board(){return board;},get busy(){return !!current?.busy;}};
+  return {read,refresh,open,menu,leave,browseKey,get board(){return board;},get busy(){return !!current?.busy;}};
 })();
 window.ShotLabLeaderboard=ShotLabLeaderboard;
 
