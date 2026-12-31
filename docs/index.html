@@ -10,6 +10,11 @@
     if (window.self !== window.top) {
       location.replace('bust-a-move.html' + location.search + location.hash)
     }
+    // Restore the window palette before the first paint.
+    const themeKey = 'decompilog.theme'
+    try {
+      if (localStorage.getItem(themeKey) === 'dark') document.documentElement.dataset.theme = 'dark'
+    } catch {}
   </script>
   <link rel="icon" href="assets/tiny.svg">
   <link rel="stylesheet" href="decompilog.css">
@@ -79,6 +84,14 @@
     </section>
     <footer class="statusbar">
       <span id="count">1 project</span>
+      <button id="theme" aria-label="Dark mode" aria-pressed="false" title="Use dark mode">
+        <svg class="moon" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M6 1h4v2H8v6h2v2h6v2h-2v2h-2v1H6v-1H4v-2H2v-2H1V6h1V4h2V2h2zM13 2h1v2h2v1h-2v2h-1V5h-2V4h2z"/>
+        </svg>
+        <svg class="sun" viewBox="0 0 18 18" aria-hidden="true">
+          <path d="M8 0h2v3H8zM8 15h2v3H8zM0 8h3v2H0zM15 8h3v2h-3zM2 2h2v2H2zM14 2h2v2h-2zM2 14h2v2H2zM14 14h2v2h-2zM7 4h4v1h2v2h1v4h-1v2h-2v1H7v-1H5v-2H4V7h1V5h2z"/>
+        </svg>
+      </button>
       <a href="https://tinythumbs.blog/"><img src="assets/tiny.svg" width="19" height="19" alt="">tinythumbs.blog</a>
       <a href="https://github.com/SirTinythumbs/Web_Decomps">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v-3h-1v-1h2V9h1V5h-1V3h-1v1H5V3H4v2H3v4h1v1h2v1H5v1H4v-1H3v1h1v1h1v1H3v-1H2v-2H1V5h1V3h1V2h2zM6 11h4v4H6z"/></svg>
