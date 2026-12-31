@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-xK9mgCGXP/SiwhgpBUpEVUhM+5EkNm9px1Fe6TErMdc='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-a+VM1GYxRVLUc9n49KpkSqdBIIiobDN519hAZCCulEM='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -11039,7 +11039,7 @@ function drawScorePage(){
   small('NAME',10,23,'gold');small('ROUND',108,23,'gold');small('SCORE',168,23,'gold');small('RANK',216,23,'gold');
   bar(8,33,240);
   function row(entry,y){
-    small(entry.name,10,y);
+    small(entry.name,10,y,entry.rank===mine?.rank?'mint':'white');
     const stage=String(entry.round).padStart(2,'0');
     small(stage,128-4*stage.length,y);
     const score=String(entry.score),place=String(entry.rank);
