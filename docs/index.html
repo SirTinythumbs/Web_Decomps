@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-pw6d12HUMA5+PePpw69Rg4AdwWXkDEdPs8paukMHYdc='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-U13PNybqGsJkTkAo+BmUHuuxTPm36Kd4/Mhux/ksYuE='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -130,6 +130,7 @@ footer{text-align:center;margin-top:13px}.drag main{outline:2px dashed var(--tea
 @media(max-width:370px){.duelist canvas{width:29px;height:29px}.duelist b{font-size:12px}#vsTop{gap:3px}#vsTop,#vsTop .small,.roundrow{font-size:10px}#vsTop .small{letter-spacing:.3px}#vsTop label{gap:2px}#vsRecord{font-size:15px}#vsCpuLine{font-size:10px}}
 /* The frame controls the available space. All layers use one scale per game pixel. */
 .screenFrame,#vsPlay{position:relative;overflow:hidden;aspect-ratio:var(--screen-ratio);isolation:isolate}
+#boardFrame:not(.close){--screen-ratio:var(--board-ratio)}
 #boardFrame.close{aspect-ratio:calc(var(--screen-ratio) * 144 / 256)}
 .screenFrame>canvas,#vsPlay>canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);width:auto;height:100%;max-width:none;display:block;image-rendering:pixelated}
 .scenery{pointer-events:none}
@@ -10651,9 +10652,14 @@ if(!tinyCadeFrame)try{
   if(saved>=0)menuState.ratioMode=saved;
 }catch{}
 // Resize the display only. The simulation and pointer coordinates stay in game pixels.
+// The outer playfield rails occupy x=72..183 in the 256-pixel scene.
+const fieldRatio=112/224;
 function applyRatio(){
-  const dynamic=Math.min(16/9,Math.max(256/224,(tinyViewport?.clientWidth||window.innerWidth)/Math.max(1,tinyViewport?.clientHeight||window.innerHeight)));
+  const available=(tinyViewport?.clientWidth||window.innerWidth)/Math.max(1,tinyViewport?.clientHeight||window.innerHeight);
+  const dynamic=Math.min(16/9,Math.max(256/224,available));
   const ratio=[dynamic,4/3,16/9][menuState.ratioMode];
+  const boardRatio=menuState.ratioMode?ratio:Math.min(16/9,Math.max(fieldRatio,available));
+  document.documentElement.style.setProperty('--board-ratio',String(boardRatio));
   document.documentElement.style.setProperty('--screen-ratio',String(ratio));
 }
 function setRatioMode(n){
@@ -10709,7 +10715,8 @@ window.addEventListener('DOMContentLoaded',()=>{
     return Math.max(available,main.clientWidth-34);
   };
   const dynamic=()=>clamp(innerWidth/Math.max(1,innerHeight),256/224,16/9);
-  const ratio=()=>[size?.shape||dynamic(),4/3,16/9][menuState.ratioMode];
+  const minimum=f=>f.id==='boardFrame'&&!f.classList.contains('close')?fieldRatio:256/224;
+  const ratio=f=>Math.max(minimum(f),[size?.shape||dynamic(),4/3,16/9][menuState.ratioMode]);
   function showSize(){
     const f=active();
     if(!f)return;
@@ -10729,7 +10736,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       f.classList.toggle('manualSize',!!size);
       if(size){
         f.style.setProperty('--test-width',size.w+'px');
-        f.style.setProperty('--test-ratio',String(ratio()));
+        f.style.setProperty('--test-ratio',String(ratio(f)));
       }else{
         f.style.removeProperty('--test-width');
         f.style.removeProperty('--test-ratio');
@@ -10755,7 +10762,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     const min=Math.min(256,available);
     const width=Math.round(clamp(w,min,available));
     const shape=menuState.ratioMode===0?
-      clamp(width/(Math.max(1,h)*crop(f)),256/224,16/9):size?.shape||dynamic();
+      clamp(width/(Math.max(1,h)*crop(f)),minimum(f),16/9):size?.shape||dynamic();
     size={w:width,shape};
     refresh();
   }
@@ -10782,7 +10789,7 @@ window.addEventListener('DOMContentLoaded',()=>{
       const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
       if(!dx&&!dy&&!drag.moved)return;
       drag.moved=true;
-      const factor=ratio()*crop(f);
+      const factor=ratio(f)*crop(f);
       const delta=menuState.ratioMode&&Math.abs(dy*factor)>Math.abs(2*dx)?dy*factor:2*dx;
       change(f,drag.w+delta,drag.h+dy);
     };
@@ -11559,7 +11566,7 @@ function menuInfo(){
         'Show the guide for one round after a loss.','Show the guide every round.',
         'Hide the guide every round.'][menuState.guideMode]:
       i===5?'Screen ratio · '+ratioModes[menuState.ratioMode]+' · '+
-        (menuState.ratioMode?'Keep this ratio when resizing.':'Adapt to the window, from native to 16:9.'):'Return to Modes.';
+        (menuState.ratioMode?'Keep this ratio when resizing.':'Fit the window up to 16:9. Single-player can narrow to the playfield borders.'):'Return to Modes.';
     if(i<3||i===4||i===5)action='Change';
   }else if(p==='controls'){
     note='Player '+(c+1)+' · '+selection+' · Preview only. Browser controls stay unchanged.';
@@ -12705,6 +12712,17 @@ window.ShotLabLeaderboard=ShotLabLeaderboard;
 // Native pixel compositor. The ROM is never executed or required at runtime.
 'use strict';
 const sheets={},canvas=$('board');
+// Measure the visible strip, keeping the full canvas and pointer space unchanged.
+let boardSpan=256;
+new ResizeObserver(([entry])=>{
+  const {width,height}=entry.contentRect;
+  if(!height)return;
+  const span=Math.max(112,Math.min(256,Math.floor(224*width/height+.01)));
+  if(span!==boardSpan){
+    boardSpan=span;
+    if(playing)draw();
+  }
+}).observe($('boardFrame'));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 // Keep each native canvas at its intrinsic proportions. The backing canvas
 // adds up to 72 pixels of scenery per side, enough for a 16:9 frame.
@@ -12908,7 +12926,8 @@ function draw(){
   const shift=landed&&turn.lowered?Math.round(12*Math.min(1,Math.max(0,(u-fallTime)/10))):0;
   ceiling(game.top*12+shift);
   // $7F:B800 -> VRAM $5EE0. The scroll table exposes this row at y=16.
-  Screens.hud(game.score,(id,x,y)=>glyph(id,canvas.width===256?x:x+64,canvas.width===256?y:8));
+  const inset=canvas.width===144?64:Math.max(0,Math.ceil((256-boardSpan)/2)-12);
+  Screens.hud(game.score,(id,x,y)=>glyph(id,x+inset,inset?8:y));
   ctx.fillStyle='#ff667f';
   for(let x=81;x<176;x+=6)ctx.fillRect(x,163,3,1);
   if(game.boss&&game.phase!=='won')bossSprite(u,turn);
@@ -12951,20 +12970,18 @@ function draw(){
   }
   const age=ticks-game.finishedAt;
   if(game.phase==='won'&&game.award?.time){
-    if(game.boss&&age>=300){
-      const which='notice-'+(13+game.finishIndex);
-      if(canvas.width===256)stamp(which,16,72);
-      else {
-        const [sx,sy,w,h]=screens.parts[which];
-        ctx.drawImage(sheets['screen-parts'],sx,sy,w,h,56,80,144,36);
-      }
-    }else if(age>=180||reduced.matches)Screens.bonus(Math.floor(game.frames/60),game.award.time,stamp);
-    else if(age>=60){
-      if(canvas.width===256)stamp('notice-2',32,88);
-      else{
-        const [sx,sy,w,h]=screens.parts['notice-2'];
-        ctx.drawImage(sheets['screen-parts'],sx,sy,w,h,56,88,144,24);
-      }
+    const ending=game.boss&&age>=300;
+    const bonus=!ending&&(age>=180||reduced.matches);
+    if(ending||bonus||age>=60){
+      // Scale the complete announcement (including its digits) uniformly.
+      const width=ending?224:bonus?144:192;
+      const scale=Math.min(1,Math.min(boardSpan,canvas.width)/width);
+      ctx.save();
+      ctx.translate(128,100);ctx.scale(scale,scale);ctx.translate(-128,-100);
+      if(ending)stamp('notice-'+(13+game.finishIndex),16,72);
+      else if(bonus)Screens.bonus(Math.floor(game.frames/60),game.award.time,stamp);
+      else stamp('notice-2',32,88);
+      ctx.restore();
     }
   }
 }
@@ -13184,7 +13201,8 @@ const Handheld=(()=>{
     const viewport=$('tinyViewport');
     if(!viewport)return value;
     // At this height the letterbox gap below a width-limited game disappears.
-    const ratio=menuState.ratioMode?bounds.width/bounds.height:256/224;
+    const ratio=menuState.ratioMode?bounds.width/bounds.height:
+      frame.id==='boardFrame'&&!frame.classList.contains('close')?fieldRatio:256/224;
     const flush=panel.offsetHeight+viewport.clientHeight-viewport.clientWidth/ratio;
     return Math.abs(value-flush)<=12?flush:value;
   }
