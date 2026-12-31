@@ -2,39 +2,16 @@
 
 [Browse Decompilog](https://sirtinythumbs.github.io/Web_Decomps/) to explore Tinythumbs game ports. Select a project to see its controls and launch it in your browser.
 
-## Bust-A-Move Web Edition
+- [Bust-A-Move Web Edition](docs/games/bust-a-move/_dev/README.md) · [Play](https://sirtinythumbs.github.io/Web_Decomps/games/bust-a-move/index.html) · [Embed](https://sirtinythumbs.github.io/Web_Decomps/games/bust-a-move/embed.html)
 
-[Play the game](https://sirtinythumbs.github.io/Web_Decomps/bust-a-move.html) | [Preview and copy the embed](https://sirtinythumbs.github.io/Web_Decomps/embed.html)
+## Adding a game
 
-### Embed the game
+GitHub Pages serves `docs/` on main. Give each game a directory under `docs/games/` with its own index, assets, and browser dependencies. Keep project-specific tests and backend code in `_dev/`, excluded from the Pages build. Never store credentials in this repository.
 
-Paste this into the HTML of your site. The frame loads the game and its shared 1P leaderboard. No ROM, API key, or server installation is needed on the host page.
+Register each game’s catalog stylesheet and deferred project script in `docs/index.html` before `decompilog.js`. Each script adds a tile and matching dialog with unique IDs. The shared catalog handles layout, count, themes and window controls.
 
-~~~html
-<iframe
-  src="https://sirtinythumbs.github.io/Web_Decomps/bust-a-move.html"
-  title="Bust-A-Move Web Edition"
-  width="960" height="720"
-  style="display:block;width:100%;max-width:960px;height:auto;aspect-ratio:4/3;min-height:480px;border:0"
-  allow="fullscreen; gamepad" allowfullscreen>
-</iframe>
-~~~
+Add tests as `_dev/tests/*.checks.js` in each game directory. Run `node --test` with Node 22 or later. Preview the catalog by serving `docs/` on localhost. Local previews use the live leaderboard.
 
-Click inside the game for keyboard focus. Use the arrow keys to aim, Space to shoot, Enter to confirm and Esc to return to the menu. If your site restricts frames, allow https://sirtinythumbs.github.io in its frame-src policy. A sandboxed frame needs scripts and its own origin for the score service.
-
-Existing iframes pointing to `/Web_Decomps/` still launch Bust-A-Move with their original query parameters and fragment. Use the direct game link above for new embeds and bookmarks.
-
-### Scores
-
-Open the leaderboard to see the shared top ten and your best rank. Submit a nickname at 1P Game Over to publish your name, score and round. Scores are ranked by points, round and earliest submission. The service verifies runs by replaying shots.
-
-Your place uses a random browser ID. Browsers can separate storage by embedding site or clear it after a session. That can change which score is identified as yours. The public board stays shared.
-
-## Project layout
-
-- GitHub Pages serves `docs/` on main. The catalog lives in `index.html`, `decompilog.css` and `decompilog.js`. To add a project, add a button inside `.projects` and a corresponding dialog with a matching ID. The grid and project count adapt automatically.
-- Keep new game builds at `docs/bust-a-move.html`. The game, embed example and leaderboard client share the same directory.
-- `supabase/` holds the schema, score endpoint and replay verifier for the existing TinyCade service. Keep service credentials in the function environment. The client uses a public publishable key. The endpoint accepts the Pages origin and local development origins.
-- `tests/` checks the game's inline script hash, replay validation and endpoint rejection paths. Run `node --test` with Node 22 or later. To preview, serve docs on localhost using a static HTTP server. Local previews use the live leaderboard.
+The original root iframe URL, `bust-a-move.html` and `embed.html` remain compatibility routes.
 
 This repository uses the supplied Web Edition project. The game and its artwork belong to their respective rights holders.

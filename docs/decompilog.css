@@ -169,63 +169,8 @@ h2, .name { font: 700 18px/1.5 var(--pixel); color: var(--accent) }
 .project:is(:hover, :focus-visible) .details { background: var(--hover) }
 .project:active .details { box-shadow: var(--inset) }
 
-/* The original title sprites sit on a repeating star field. */
-.cover {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 8/3;
-  background: #000018 url(assets/stars-0.png) 79% 38% / 55% auto;
-  image-rendering: pixelated;
-}
-.cover::after { content: ""; position: absolute; inset: 0; box-shadow: var(--inset) }
-.cover img, .character, .edition, .bubbles { position: absolute }
-.cover img { width: 50%; height: auto; top: 10%; left: 25% }
-.edition {
-  bottom: 10%;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font: 700 1.8cqi/1.3 var(--pixel);
-  color: #5ee4ff;
-  letter-spacing: .18em;
-  text-shadow: 2px 2px #000018;
-}
-.character {
-  width: 15.5%;
-  aspect-ratio: 32/49;
-  bottom: -6%;
-  background: url(assets/title-characters.png) no-repeat 40% center / 600% 100%;
-}
-.character.left { left: 5% }
-.character.right { right: 5%; background-position-x: 60% }
-.bubbles {
-  width: 20%;
-  top: -2%;
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-}
-.bubbles.left { left: -1% }
-.bubbles.right { right: -1%; direction: rtl }
-/* Each 16px cell in the sheet holds a 12px-wide bubble. */
-.bubbles i {
-  grid-column: span 2;
-  aspect-ratio: 12/14;
-  background: url(assets/bubbles.png) no-repeat calc(var(--color) * 100% * 16 / (192 - 12)) 0 / 1600% auto;
-}
-.bubbles i:nth-child(6) { grid-column: 2 / span 2 }
-.bubbles i:last-child { grid-column: 1 / span 2 }
-.bubbles i:nth-child(n+6) { margin-top: -18% }
-.red { --color: 1 }
-.gold { --color: 2 }
-.green { --color: 3 }
-.blue { --color: 6 }
-
 .list { grid-template-columns: 1fr }
 .list .project { display: flex; align-items: center }
-.list .cover { width: 16%; flex: none; aspect-ratio: 1.5; background-size: cover }
-.list .cover img { width: 90%; left: 5%; top: 16% }
-.list .cover span { display: none }
 .list .summary { flex: 1; padding: 6px 12px; gap: 4px }
 .list .name { font-size: 14px }
 .list .details { padding: 8px 13px }
@@ -238,12 +183,6 @@ h2, .name { font: 700 18px/1.5 var(--pixel); color: var(--accent) }
   .list .cover { width: 23% }
   .list .metadata { flex-wrap: wrap; gap: 4px }
   .list .metadata img { display: none }
-  .cover { aspect-ratio: 2; background-position: 68% 50%; background-size: 80% auto }
-  .cover img { width: 62%; left: 19%; top: 11% }
-  .character { bottom: -4%; width: 17% }
-  .character.left { left: 2% }
-  .character.right { right: 2% }
-  .edition { font-size: 2.6cqi }
 }
 
 /* Detail windows */

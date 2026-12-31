@@ -1,0 +1,63 @@
+/* The original title sprites sit on a repeating star field. */
+.project[data-dialog="bust-a-move"] .cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 8/3;
+  background: #000018 url(assets/stars-0.png) 79% 38% / 55% auto;
+  image-rendering: pixelated;
+}
+.project[data-dialog="bust-a-move"] .cover::after { content: ""; position: absolute; inset: 0; box-shadow: var(--inset) }
+.project[data-dialog="bust-a-move"] .cover img, .project[data-dialog="bust-a-move"] .character, .project[data-dialog="bust-a-move"] .edition, .project[data-dialog="bust-a-move"] .bubbles { position: absolute }
+.project[data-dialog="bust-a-move"] .cover img { width: 50%; height: auto; top: 10%; left: 25% }
+.project[data-dialog="bust-a-move"] .edition {
+  bottom: 10%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font: 700 1.8cqi/1.3 var(--pixel);
+  color: #5ee4ff;
+  letter-spacing: .18em;
+  text-shadow: 2px 2px #000018;
+}
+.project[data-dialog="bust-a-move"] .character {
+  width: 15.5%;
+  aspect-ratio: 32/49;
+  bottom: -6%;
+  background: url(assets/title-characters.png) no-repeat 40% center / 600% 100%;
+}
+.project[data-dialog="bust-a-move"] .character.left { left: 5% }
+.project[data-dialog="bust-a-move"] .character.right { right: 5%; background-position-x: 60% }
+.project[data-dialog="bust-a-move"] .bubbles {
+  width: 20%;
+  top: -2%;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+}
+.project[data-dialog="bust-a-move"] .bubbles.left { left: -1% }
+.project[data-dialog="bust-a-move"] .bubbles.right { right: -1%; direction: rtl }
+/* Each 16px cell in the sheet holds a 12px-wide bubble. */
+.project[data-dialog="bust-a-move"] .bubbles i {
+  grid-column: span 2;
+  aspect-ratio: 12/14;
+  background: url(assets/bubbles.png) no-repeat calc(var(--color) * 100% * 16 / (192 - 12)) 0 / 1600% auto;
+}
+.project[data-dialog="bust-a-move"] .bubbles i:nth-child(6) { grid-column: 2 / span 2 }
+.project[data-dialog="bust-a-move"] .bubbles i:last-child { grid-column: 1 / span 2 }
+.project[data-dialog="bust-a-move"] .bubbles i:nth-child(n+6) { margin-top: -18% }
+.project[data-dialog="bust-a-move"] .red { --color: 1 }
+.project[data-dialog="bust-a-move"] .gold { --color: 2 }
+.project[data-dialog="bust-a-move"] .green { --color: 3 }
+.project[data-dialog="bust-a-move"] .blue { --color: 6 }
+
+.list .project[data-dialog="bust-a-move"] .cover { width: 16%; flex: none; aspect-ratio: 1.5; background-size: cover }
+.list .project[data-dialog="bust-a-move"] .cover img { width: 90%; left: 5%; top: 16% }
+.list .project[data-dialog="bust-a-move"] .cover span { display: none }
+@container (width < 600px) {
+  .project[data-dialog="bust-a-move"] .cover { aspect-ratio: 2; background-position: 68% 50%; background-size: 80% auto }
+  .project[data-dialog="bust-a-move"] .cover img { width: 62%; left: 19%; top: 11% }
+  .project[data-dialog="bust-a-move"] .character { bottom: -4%; width: 17% }
+  .project[data-dialog="bust-a-move"] .character.left { left: 2% }
+  .project[data-dialog="bust-a-move"] .character.right { right: 2% }
+  .project[data-dialog="bust-a-move"] .edition { font-size: 2.6cqi }
+}
