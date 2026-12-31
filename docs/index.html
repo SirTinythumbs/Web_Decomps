@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-MhW/V3cpK85UaFPeiMkxgVNYCs5Fi2f0JfEIffvnKZg='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-awokjiqflpPNyAz/dT2qswyIVE1V8ZwlxWtNmferj4o='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -10999,21 +10999,24 @@ function menuLetters(){
   }
   return {stamp,label,small,center};
 }
-// Two sprite slots share a lane. A new pair enters only after the trailing
-// runner has left the picture. Artwork is taken from the VS operator sheets.
+// Each lane has its own entry time, direction, pace and animation phase.
 function scoreRunners(t){
-  const lap=Math.floor((t+108)/504);
-  if(menuState.parade?.lap!==lap){
-    const lead=Math.floor(Math.random()*10);
-    const second=(lead+1+Math.floor(Math.random()*9))%10;
-    menuState.parade={lap,ids:[lead,second],right:Math.random()<0.5};
-  }
-  const {ids,right}=menuState.parade;
-  for(let slot=0;slot<2;slot++){
-    const id=ids[slot],age=(t+108)%504-78*slot;
-    const step=Math.floor(age/5)&7;
-    const x=Math.floor(age*0.7)-13;
-    if(x< -11||x>267)continue;
+  const lanes=menuState.parade??=[null,null,null];
+  for(let slot=0;slot<lanes.length;slot++){
+    let runner=lanes[slot];
+    if(!runner||t>=runner.end){
+      const choices=Array.from({length:10},(_,i)=>i).filter(id=>!lanes.some(r=>r?.id===id));
+      const speed=0.56+slot*0.09+Math.random()*0.065;
+      const right=runner?Math.random()<0.5:slot!==1;
+      const start=runner?t+12+Math.floor(Math.random()*105):[-150,-95,-42][slot];
+      runner=lanes[slot]={id:choices[Math.floor(Math.random()*choices.length)],right,speed,start,
+        end:start+Math.ceil(290/speed),phase:Math.floor(Math.random()*8)};
+    }
+    const {id,right,speed,start,phase}=runner;
+    if(t<start)continue;
+    const distance=(t-start)*speed;
+    const step=(Math.floor(distance/3.5)+phase)&7;
+    const x=Math.floor(distance)-17;
     // A few enemies float in the upper half of their original 48px cells.
     const base=id===3?33:id===2||id===8?34:39;
     const mid=id===3||id===9?17:25;
@@ -11021,7 +11024,7 @@ function scoreRunners(t){
     face.save();
     if(right){face.translate(x,0);face.scale(-1,1);}
     else face.translate(256-x,0);
-    face.drawImage(sheets['vs-crew'],step*48,id*96,48,48,-mid,222-base-hop,48,48);
+    face.drawImage(sheets['vs-crew'],step*48,id*96,48,48,-mid,219+slot*2-base-hop,48,48);
     face.restore();
   }
 }
@@ -11033,7 +11036,7 @@ function drawScorePage(){
   const bar=(x,y,w,color='#bcbaff')=>{face.fillStyle=color;face.fillRect(x,y,w,1);};
   label('LEADERBOARD',84,3);
   bar(14,10,58);bar(184,10,58);
-  small('NAME',10,23,'gold');small('SCORE',166,23,'gold');small('RANK',216,23,'gold');
+  small('NAME',10,23,'gold');small('ROUND',108,23,'gold');small('SCORE',168,23,'gold');small('RANK',216,23,'gold');
   bar(8,33,240);
   function row(entry,y,own){
     const ink=own?'mint':'white';
@@ -11041,9 +11044,16 @@ function drawScorePage(){
       face.fillStyle='#181866';face.fillRect(5,y-1,246,11);
       face.fillStyle='#8bff87';face.fillRect(5,y-1,2,11);
     }
-    small(entry.name,10,y,ink);
+    // Keep long aliases at native pixel size and pan within the name column.
+    const chars=Array.from(entry.name),extra=Math.max(0,chars.length*8-104);
+    const cycle=extra*2+120,offset=Math.min(extra,Math.max(0,Math.abs(time%cycle-cycle/2)-30));
+    face.save();face.beginPath();face.rect(10,y,104,10);face.clip();
+    small(reduced.matches&&extra?chars.slice(0,11).join('')+'..':entry.name,10-(extra&&!reduced.matches?extra-offset:0),y,ink);
+    face.restore();
+    const stage=String(entry.round).padStart(2,'0');
+    small(stage,128-4*stage.length,y,ink);
     const score=String(entry.score),place=String(entry.rank);
-    small(score,206-8*score.length,y,ink);
+    small(score,208-8*score.length,y,ink);
     face.save();
     face.translate(248,y);
     face.scale(Math.min(1,5/place.length),1);
@@ -12044,7 +12054,14 @@ const ShotLabLeaderboard=(()=>{
   let board={entries:[],mine:null,status:'loading'};
   try{if(!file)channel=new BroadcastChannel(key);}catch{}
   const number=n=>n.toLocaleString('en-US');
-  const localEntries=()=>JSON.parse(localStorage.getItem(key)||'[]');
+  const localEntries=()=>{
+    const best=new Map();
+    for(const entry of JSON.parse(localStorage.getItem(key)||'[]').sort(sort)){
+      const id=entry.name.toLowerCase();
+      if(!best.has(id))best.set(id,entry);
+    }
+    return [...best.values()];
+  };
   const sort=(a,b)=>b.score-a.score||b.round-a.round;
   async function request(options){
     const {scores}=await import('./bam-scores.js?v=1');
@@ -12114,7 +12131,7 @@ const ShotLabLeaderboard=(()=>{
     // Opening from the title (or skipping entry) reads the current best.
     loading++;
     snapshot=!!result;
-    const mine=result?{rank:result.rank,name:current.name,score:current.score,round:current.round}:null;
+    const mine=result?.personalBest??(result?{rank:result.rank,name:current.name,score:current.score,round:current.round}:null);
     board={entries:[],mine,status:'loading'};
     rows.replaceChildren();
     heading.textContent='';
@@ -12225,10 +12242,13 @@ const ShotLabLeaderboard=(()=>{
       let result;
       if(file){
         const list=localEntries(),entry={name,score,round,createdAt:new Date().toISOString()};
-        list.push(entry);list.sort(sort);
-        const rank=list.indexOf(entry)+1;
+        const prior=list.findIndex(e=>e.name.toLowerCase()===name.toLowerCase());
+        if(prior<0)list.push(entry);
+        else if(sort(entry,list[prior])<0)list[prior]=entry;
+        list.sort(sort);
+        const rank=list.findIndex(e=>e.name.toLowerCase()===name.toLowerCase())+1;
         localStorage.setItem(key,JSON.stringify(list.slice(0,100)));
-        result={rank,entries:(await read()).entries};
+        result={rank,personalBest:{...list[rank-1],rank},entries:(await read()).entries};
       }else result=await request({method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({token,name,score,round,rounds})});
       item.saved=true;item.rank=result.rank;
