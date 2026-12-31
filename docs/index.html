@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-EVQW9ksniCyVVcYfiIHELb/QL8fxei3m4bgp3LXQ6wo='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'sha256-SX1wudYJlYeD9ko4YmXbSn/QMTHCJoSEr107MXrWDtI='; img-src data:; connect-src 'self' https://oarsrcmxwwdxeawkiidq.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Bust-A-Move Web Edition</title>
 <style>
 :root{color-scheme:dark;--fg:#f1f6ff;--hint:#afbed5;--teal:#74f3cf;--line:#2a3b56;--gold:#fbd673;--mono:Consolas,'Courier New',monospace}
@@ -13093,6 +13093,28 @@ const Handheld=(()=>{
     const saved=Number(localStorage.getItem(heightKey));
     if(saved>0)resizeHeight(saved);
   }catch{}
+  function resetSize(){
+    panel.classList.remove('adjusted');
+    panel.style.removeProperty('--pad-width');
+    panel.style.removeProperty('--pad-height');
+    try{
+      localStorage.removeItem(sizeKey);
+      localStorage.removeItem(heightKey);
+    }catch{}
+  }
+  function snapSize(value,top){
+    const frame=$(Duel.active?'vsPlay':playing?'boardFrame':'menuFrame');
+    const bounds=frame.getBoundingClientRect();
+    if(!bounds.width||!bounds.height)return value;
+    // A centered width change moves each edge by half the width difference.
+    if(!top)return Math.abs(value-bounds.width)<=24?bounds.width:value;
+    const viewport=$('tinyViewport');
+    if(!viewport)return value;
+    // At this height the letterbox gap below a width-limited game disappears.
+    const ratio=menuState.ratioMode?bounds.width/bounds.height:256/224;
+    const flush=panel.offsetHeight+viewport.clientHeight-viewport.clientWidth/ratio;
+    return Math.abs(value-flush)<=12?flush:value;
+  }
   for(const side of ['left','right','top']){
     const top=side==='top',sign=side==='right'?1:-1;
     const keys=top?['ArrowUp','ArrowDown']:['ArrowLeft','ArrowRight'];
@@ -13107,17 +13129,41 @@ const Handheld=(()=>{
     grip.className='grip';grip.dataset.edge=side;grip.tabIndex=0;
     grip.setAttribute('role','separator');grip.setAttribute('aria-orientation',top?'horizontal':'vertical');
     grip.setAttribute('aria-label','Resize controls from '+side);
-    let drag;
+    grip.title='Drag to resize. Double-click or double-tap to reset both dimensions.';
+    let drag,lastTap;
     grip.onpointerdown=e=>{
-      if(e.button!==0)return;
+      if(e.button!==0||drag)return;
       e.preventDefault();grip.setPointerCapture(e.pointerId);
-      drag={start:point(e),size:size()};
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:point(e),size:size(),time:e.timeStamp};
     };
     grip.onpointermove=e=>{
-      if(drag&&grip.hasPointerCapture(e.pointerId))resize(drag.size+(top?1:2)*sign*(point(e)-drag.start));
+      if(drag?.id!==e.pointerId)return;
+      const delta=point(e)-drag.start;
+      if(!drag.moved&&Math.abs(delta)<(e.pointerType==='touch'?6:3))return;
+      drag.moved=true;lastTap=null;
+      resize(snapSize(drag.size+(top?1:2)*sign*delta,top));
     };
-    grip.onlostpointercapture=()=>{drag=null;save();};
+    grip.onpointerup=e=>{
+      if(drag?.id!==e.pointerId)return;
+      const start=drag;drag=null;
+      if(start.moved)return save();
+      if(e.timeStamp-start.time>400||Math.hypot(e.clientX-start.x,e.clientY-start.y)>10){
+        lastTap=null;return;
+      }
+      if(lastTap&&lastTap.type===e.pointerType&&e.timeStamp-lastTap.time<=400&&
+         Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<=20){
+        lastTap=null;resetSize();
+      }else lastTap={time:e.timeStamp,type:e.pointerType,x:e.clientX,y:e.clientY};
+    };
+    grip.onpointercancel=grip.onlostpointercapture=e=>{
+      if(drag?.id!==e.pointerId)return;
+      if(drag.moved)save();
+      drag=lastTap=null;
+    };
     grip.onkeydown=e=>{
+      if(e.key==='Home'){
+        e.preventDefault();e.stopPropagation();resetSize();return;
+      }
       if(!keys.includes(e.key))return;
       e.preventDefault();e.stopPropagation();
       resize(size()+sign*(e.key===keys[0]?-1:1)*(top?12:24));save();
